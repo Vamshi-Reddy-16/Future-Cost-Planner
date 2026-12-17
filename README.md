@@ -1,4 +1,14 @@
-# Future Cost Planner (India Edition)
+# Future Cost Planner — India Edition
+
+> A financial planning application for estimating future flat and car purchase costs, loan EMIs and savings requirements.
+
+![React](https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white) ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+
+**Highlights:** Time-series forecasting · affordability scenarios · tested financial calculations · graceful service fallbacks.
+
+**Scope:** Planning prototype; historical index snapshots remain unverified and forecasts are illustrative, not financial advice.
+
+---
 
 An India-focused financial planning web application engineered to estimate the future cost of major asset purchases (Residential Flats and Automobiles), taking into account asset-specific compounding, down payment targets, loan EMIs, illustrative affordability references, disciplined monthly savings, and **time-series forecasting** based on claimed RBI and DPIIT/OEA index snapshots whose local observations remain explicitly unverified.
 
