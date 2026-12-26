@@ -214,9 +214,9 @@ The core forecasting class implements:
 | Flat | All-India House Price Index (HPI) | Reserve Bank of India (DBIE) | Quarterly | 2022-Q2 to 2026-Q3 | **Source-reconciled** |
 | Car | WPI Manufacture of Motor Vehicles | DPIIT/OEA, Ministry of Commerce | Monthly official source, locally aggregated quarterly | 2012-Q2 to 2026-Q1 | **Source-reconciled** |
 
-The authoritative source references are recorded in `ml-service/data/provenance_manifest.json`. RBI publishes HPI using fiscal-year quarter labels such as `Q1:2024-25`, while the checked-in snapshot uses calendar-style labels such as `2024-Q1`; the exact mapping is not established. The automobile WPI source is monthly, while the local snapshot is quarterly and does not record its aggregation procedure.
+The authoritative source references are recorded in `ml-service/data/provenance_manifest.json`. RBI publishes HPI using fiscal-year quarter labels such as `Q1:2024-25`, while the checked-in snapshot uses calendar-style labels such as `2024-Q1`; fiscal Q1 maps to calendar Q2, as recorded in the reconciled source metadata. Automobile WPI quarterly observations are arithmetic means of three complete calendar months; incomplete quarters are excluded.
 
-The local files are not presented as verified official history until their complete observation values are reconciled against an authoritative source extract. A matching agency name, base year, or date range is not sufficient verification.
+The active local files are source-workbook reconciled; publisher-signed checksums are unavailable. Newly imported files remain unverified until their complete observation values are reconciled against an authoritative source extract. A matching agency name, base year, or date range is not sufficient verification.
 
 Run the reproducible local pipeline explicitly:
 
