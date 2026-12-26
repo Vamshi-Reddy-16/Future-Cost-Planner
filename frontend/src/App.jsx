@@ -10,7 +10,7 @@ import AIAssistantPanel from './components/AIAssistantPanel';
 import AccountPanel from './components/AccountPanel';
 import { ASSET_TYPES, ASSET_CONFIG, DEFAULT_ANNUAL_SALARY_HIKE } from './utils/constants';
 import { isFeatureEnabled, sanitizeAssetType } from './utils/releaseFlags';
-import { computePlanResults, calculateScenarios, generateGrowthTrajectory, validateFinanceInputs } from './utils/finance';
+import { validateFinanceInputs } from './utils/finance';
 import { checkApiHealth, calculatePlan } from './services/api';
 import './App.css';
 
@@ -26,16 +26,15 @@ export default function App() {
   const [salaryGrowthRate, setSalaryGrowthRate] = useState(DEFAULT_ANNUAL_SALARY_HIKE);
   const [errors, setErrors] = useState({});
   const [apiStatus, setApiStatus] = useState('checking');
-  const [apiSource, setApiSource] = useState('backend');
-  const [backendData, setBackendData] = useState(null);
-  const [isCalculating, setIsCalculating] = useState(false);
+  const [planResponse, setPlanResponse] = useState(null);
+  const [retry, setRetry] = useState(0);
   const [activeSection, setActiveSection] = useState('overview');
 
   const validate = (data, hikeRate = salaryGrowthRate) => validateFinanceInputs({ ...data, salaryGrowthRate: hikeRate }).errors;
-  const handleFieldChange = (field, value) => { const updated = { ...formData, [field]: value }; setFormData(updated); setErrors(validate(updated, salaryGrowthRate)); };
-  const handleSalaryGrowthChange = (value) => { setSalaryGrowthRate(value); setErrors(validate(formData, value)); };
+  const handleFieldChange = (field, value) => { const updated = { ...formData, [field]: value }; setFormData(updated); setRetry(value => value + 1); setErrors(validate(updated, salaryGrowthRate)); };
+  const handleSalaryGrowthChange = (value) => { setSalaryGrowthRate(value); setRetry(previous => previous + 1); setErrors(validate(formData, value)); };
   const handleAssetTypeSelect = (type) => { const safeType = sanitizeAssetType(type, SHOW_AUTOMOBILE); const config = ASSET_CONFIG[safeType]; const updated = { ...formData, assetType: safeType, todayPrice: config.defaultPrice, years: config.defaultYears, downPaymentPercent: config.defaultDownPaymentPercent, interestRate: config.defaultInterestRate, tenureYears: config.defaultTenureYears }; setFormData(updated); setErrors(validate(updated, salaryGrowthRate)); };
-  const handleReset = () => { const config = ASSET_CONFIG[formData.assetType]; const resetData = { ...formData, todayPrice: config.defaultPrice, years: config.defaultYears, downPaymentPercent: config.defaultDownPaymentPercent, interestRate: config.defaultInterestRate, tenureYears: config.defaultTenureYears, currentMonthlyIncome: '' }; setFormData(resetData); setSalaryGrowthRate(DEFAULT_ANNUAL_SALARY_HIKE); setErrors(validate(resetData, DEFAULT_ANNUAL_SALARY_HIKE)); };
+  const handleReset = () => { const config = ASSET_CONFIG[formData.assetType]; const resetData = { ...formData, todayPrice: config.defaultPrice, years: config.defaultYears, downPaymentPercent: config.defaultDownPaymentPercent, interestRate: config.defaultInterestRate, tenureYears: config.defaultTenureYears, currentMonthlyIncome: '' }; setFormData(resetData); setRetry(value => value + 1); setSalaryGrowthRate(DEFAULT_ANNUAL_SALARY_HIKE); setErrors(validate(resetData, DEFAULT_ANNUAL_SALARY_HIKE)); };
   const handleLoadSample = (type) => handleAssetTypeSelect(type);
   const currentErrors = useMemo(() => validate(formData, salaryGrowthRate), [formData, salaryGrowthRate]);
   const isValid = Object.keys(currentErrors).length === 0;
@@ -46,24 +45,38 @@ export default function App() {
   }, [formData.assetType]);
 
   useEffect(() => { let mounted = true; checkApiHealth(3000).then((health) => mounted && setApiStatus(health.isHealthy ? 'connected' : 'fallback')); return () => { mounted = false; }; }, []);
+  // A result is valid only for the exact current inputs and retry attempt.
+  const requestKey = JSON.stringify({ ...formData, salaryGrowthRate, retry });
+  const currentResponse = planResponse?.key === requestKey ? planResponse.response : null;
+  const isCalculating = isValid && !currentResponse;
+  const apiSource = currentResponse?.success ? currentResponse.source : 'backend';
+  const planError = currentResponse && !currentResponse.success ? currentResponse.message || 'This planning request could not be completed.' : null;
   useEffect(() => {
-    if (!isValid) { setIsCalculating(false); return undefined; }
-    let mounted = true; setIsCalculating(true);
-    calculatePlan({ ...formData, salaryGrowthRate }).then((response) => {
-      if (!mounted) return;
-      if (response.success && response.data) { setBackendData(response.data); setApiSource(response.source); setApiStatus(response.source === 'backend' ? 'connected' : 'fallback'); }
-      else if (response.source === 'backend' && response.errors) setErrors((previous) => ({ ...previous, ...response.errors }));
-    }).finally(() => mounted && setIsCalculating(false));
-    return () => { mounted = false; };
-  }, [formData, salaryGrowthRate, isValid]);
+    if (!isValid) return undefined;
+    let mounted = true;
+    // Avoid sending a request for every keystroke while editing a numeric field.
+    const timer = setTimeout(() => {
+      calculatePlan({ ...formData, salaryGrowthRate }).then((response) => {
+        if (!mounted) return;
+        setPlanResponse({ key: requestKey, response });
+        if (response.success) setApiStatus(response.source === 'backend' ? 'connected' : 'fallback');
+        else {
+          setApiStatus('blocked');
+          if (response.errors) setErrors((previous) => ({ ...previous, ...response.errors }));
+        }
+      }).catch(() => {
+        if (mounted) {
+          setPlanResponse({ key: requestKey, response: { success: false, message: 'Unable to complete this planning request. Please retry.' } });
+          setApiStatus('blocked');
+        }
+      });
+    }, 200);
+    return () => { mounted = false; clearTimeout(timer); };
+  }, [formData, salaryGrowthRate, isValid, requestKey]);
 
-  const effectiveSalaryGrowthRate = salaryGrowthRate !== undefined && salaryGrowthRate !== null && salaryGrowthRate !== '' ? Number(salaryGrowthRate) : DEFAULT_ANNUAL_SALARY_HIKE;
-  const fallbackResults = useMemo(() => isValid ? computePlanResults({ assetType: formData.assetType, todayPrice: Number(formData.todayPrice), years: Number(formData.years), downPaymentPercent: Number(formData.downPaymentPercent), interestRate: Number(formData.interestRate), tenureYears: Number(formData.tenureYears), currentMonthlyIncome: formData.currentMonthlyIncome, customInflationRate: formData.customInflationRate, salaryGrowthRate: effectiveSalaryGrowthRate }) : null, [formData, effectiveSalaryGrowthRate, isValid]);
-  const fallbackScenarios = useMemo(() => isValid ? calculateScenarios({ assetType: formData.assetType, todayPrice: Number(formData.todayPrice), years: Number(formData.years), downPaymentPercent: Number(formData.downPaymentPercent), interestRate: Number(formData.interestRate), tenureYears: Number(formData.tenureYears) }) : [], [formData, isValid]);
-  const fallbackChartData = useMemo(() => isValid && fallbackResults ? generateGrowthTrajectory({ todayPrice: Number(formData.todayPrice), years: Number(formData.years), inflationRate: fallbackResults.inflationRate, downPaymentPercent: Number(formData.downPaymentPercent), currentMonthlyIncome: formData.currentMonthlyIncome, salaryHikeRate: effectiveSalaryGrowthRate, salaryHikeIsPercent: true }) : [], [formData, effectiveSalaryGrowthRate, isValid, fallbackResults]);
-  const results = apiSource === 'backend' && backendData?.plan ? backendData.plan : fallbackResults;
-  const scenarios = apiSource === 'backend' && backendData?.scenarios ? backendData.scenarios : fallbackScenarios;
-  const chartData = apiSource === 'backend' && backendData?.chartData ? backendData.chartData : fallbackChartData;
+  const results = isValid && currentResponse?.success ? currentResponse.data.plan : null;
+  const scenarios = results ? currentResponse.data.scenarios : [];
+  const chartData = results ? currentResponse.data.chartData : [];
 
   useEffect(() => {
     const sections = ['overview', 'goal-planner', 'financial-intelligence', 'forecast-analytics', 'scenario-comparison', 'methodology'].map((id) => document.getElementById(id)).filter(Boolean);
@@ -73,15 +86,15 @@ export default function App() {
   const navigate = (id) => { setActiveSection(id); (document.getElementById(id) || document.getElementById('financial-intelligence'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
   return (
-    <AppShell activeSection={activeSection} onNavigate={navigate} apiStatus={apiStatus} apiSource={apiSource} isCalculating={isCalculating}>
+    <AppShell activeSection={activeSection} onNavigate={navigate} apiStatus={planError ? 'blocked' : apiStatus} apiSource={apiSource} isCalculating={isCalculating}>
       <section id="overview" className="v2-section overview-section">
-        <div className="v2-section-heading"><div><p className="v2-eyebrow">Housing planning workspace</p><h1 className="v2-title">Make the future cost of a home feel actionable.</h1><p className="v2-subtitle">Set a property goal, review the cash and income required, then choose a path that fits your finances.</p><div className="v2-kpi-row"><span className="v2-kpi">Currency <strong>INR</strong></span><span className="v2-kpi">Engine <strong>{apiSource === 'backend' && apiStatus === 'connected' ? 'Connected' : 'Offline-ready'}</strong></span><span className="v2-kpi">Data <strong>Assumptions labeled</strong></span></div></div></div>
+        <div className="v2-section-heading"><div><p className="v2-eyebrow">Housing planning workspace</p><h1 className="v2-title">Make the future cost of a home feel actionable.</h1><p className="v2-subtitle">Set a property goal, review the cash and income required, then choose a path that fits your finances.</p><div className="v2-kpi-row"><span className="v2-kpi">Currency <strong>INR</strong></span><span className="v2-kpi">Engine <strong>{planError ? 'Request unavailable' : isCalculating ? 'Updating' : apiSource === 'backend' && apiStatus === 'connected' ? 'Connected' : 'Offline-ready'}</strong></span><span className="v2-kpi">Data <strong>Assumptions labeled</strong></span></div></div></div>
         <div className="dashboard-grid">
           <div id="goal-planner" className="planner-column">
             <PlanningForm formData={formData} errors={errors} salaryGrowthRate={salaryGrowthRate} onChange={handleFieldChange} onSalaryGrowthChange={handleSalaryGrowthChange} onAssetTypeSelect={handleAssetTypeSelect} onReset={handleReset} onPresetPriceSelect={(price) => handleFieldChange('todayPrice', price)} showAutomobile={SHOW_AUTOMOBILE} compactHeader />
           </div>
           <div className="results-column">
-            {isValid && results ? <><ResultsSection results={results} apiSource={apiSource} />{results.affordability && <AffordabilityCard results={results} salaryGrowthRate={salaryGrowthRate} />}</> : <EmptyState message="Check the highlighted inputs to generate your planning view." onReset={handleReset} onLoadSample={handleLoadSample} showAutomobile={SHOW_AUTOMOBILE} />}
+            {planError ? <div className="v2-panel" role="alert"><h3>Plan unavailable</h3><p>{planError}</p><button type="button" className="btn-primary" onClick={() => setRetry(value => value + 1)}>Retry calculation</button></div> : isCalculating ? <div className="v2-panel" role="status">Updating plan…</div> : isValid && results ? <><ResultsSection results={results} apiSource={apiSource} />{results.affordability && <AffordabilityCard results={results} salaryGrowthRate={salaryGrowthRate} />}</> : <EmptyState message="Check the highlighted inputs to generate your planning view." onReset={handleReset} onLoadSample={handleLoadSample} showAutomobile={SHOW_AUTOMOBILE} />}
           </div>
         </div>
       </section>
@@ -89,7 +102,7 @@ export default function App() {
       {SHOW_AI && <section id="ai-assistant" className="v2-section"><AIAssistantPanel profile={{ asset_type: 'flat', today_price: Number(formData.todayPrice), horizon_years: Number(formData.years), down_payment_percent: Number(formData.downPaymentPercent), interest_rate: Number(formData.interestRate), tenure_years: Number(formData.tenureYears), monthly_income: Number(formData.currentMonthlyIncome || 0), salary_growth: Number(salaryGrowthRate || 0) }} /></section>}
       {SHOW_ACCOUNT && <section id="account" className="v2-section"><AccountPanel /></section>}
       <section id="forecast-analytics" className="v2-section"><div className="v2-section-heading"><div><p className="v2-eyebrow">Forecast analytics</p><h2 className="v2-section-title">See the path, not just the endpoint</h2><p className="v2-subtitle">Explore asset growth, income progression, uncertainty and the model evidence behind the estimate.</p></div></div>{isValid && results ? <Suspense fallback={<div className="v2-panel" role="status">Loading analytics…</div>}><GrowthChart chartData={chartData} assetType={formData.assetType} inflationRate={results.inflationRate} currentMonthlyIncome={formData.currentMonthlyIncome} salaryGrowthRate={salaryGrowthRate} onSalaryGrowthChange={handleSalaryGrowthChange} /><ForecastInsightsCard results={results} /></Suspense> : <div className="v2-panel">Complete the goal planner to unlock forecast analytics.</div>}</section>
-      <section id="scenario-comparison" className="v2-section"><div className="v2-section-heading"><div><p className="v2-eyebrow">Decision range</p><h2 className="v2-section-title">Compare planning scenarios</h2><p className="v2-subtitle">Fixed sensitivity cases sit alongside the model output; they are not additional ML forecasts.</p></div></div>{isValid ? <ScenarioComparison scenarios={scenarios} years={formData.years} /> : <div className="v2-panel">Complete the goal planner to compare scenarios.</div>}</section>
+      <section id="scenario-comparison" className="v2-section"><div className="v2-section-heading"><div><p className="v2-eyebrow">Decision range</p><h2 className="v2-section-title">Compare planning scenarios</h2><p className="v2-subtitle">Fixed sensitivity cases sit alongside the model output; they are not additional ML forecasts.</p></div></div>{isValid && results ? <ScenarioComparison scenarios={scenarios} years={formData.years} /> : <div className="v2-panel">Complete the goal planner to compare scenarios.</div>}</section>
       <section id="methodology" className="v2-section"><div className="v2-section-heading"><div><p className="v2-eyebrow">Methodology</p><h2 className="v2-section-title">Transparent by design</h2><p className="v2-subtitle">A useful planning model should make its assumptions visible, especially when the future is uncertain.</p></div></div><div className="v2-methodology"><article className="methodology-wide"><h3>Designed for decisions, not certainty</h3><p>Future Cost Planner combines deterministic financial mathematics with lightweight statistical forecasting. It is an educational planning tool, not a lender decision, investment recommendation or guarantee of future prices.</p></article><article><h3>Financial engine</h3><p>Future value, down payment, reducing-balance EMI, SIP target and affordability calculations are deterministic and auditable.</p></article><article><h3>Forecast evidence</h3><p>Candidate models are compared using expanding-window rolling-origin validation. Source provenance and provisional observations are disclosed; short housing history limits validation.</p></article><article><h3>Fallback behavior</h3><p>If a connected service is unavailable, the application preserves a deterministic local calculation so your inputs remain useful.</p></article><article><h3>Important exclusions</h3><p>Taxes, registration, insurance, maintenance, changing rates and lender-specific eligibility are outside the current model.</p></article></div><div className="v2-disclosure"><strong>Planning note</strong><span>Assumed returns, salary growth and sensitivity rates are illustrative. Historical performance does not guarantee future results.</span></div></section>
     </AppShell>
   );

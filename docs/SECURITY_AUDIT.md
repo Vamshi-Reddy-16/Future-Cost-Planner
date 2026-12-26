@@ -1,5 +1,9 @@
 # Security audit
 
+## Historical audit and updated evidence
+
+The original entries below document the early audit, not the current completion status. RC4 final CI passed Mongo, Redis, browser, Docker and dependency checks. The current incremental HTTP hardening tests and remaining independent review scope are documented in [QUALITY_EVIDENCE.md](QUALITY_EVIDENCE.md).
+
 ## Scope
 
 Reviewed React API usage, Express middleware/routes, FastAPI release gates, optional authentication/storage, feature flags, logging and dependency configuration. This is an engineering audit, not a penetration test or legal certification.

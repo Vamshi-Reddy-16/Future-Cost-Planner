@@ -1,4 +1,4 @@
-# Release checklist — published RC3 and RC4 candidate
+# Release checklist — published RC4 and subsequent quality candidate
 
 - [x] Shared engine regression and 1,000 seeded scenarios.
 - [x] Real Mongo integration, ownership isolation, expiry and token journeys.
@@ -14,4 +14,4 @@
 - [x] RBI/OEA source-workbook reconciliation and model activation on main; independent publisher-side checksums unavailable.
 - [ ] Independent security/accessibility review.
 
-RC3 final main CI: 7/7 passed (run 51964833130). RC4 is unreleased and requires fresh CI. Unchecked items remain blockers for stable public production. This checklist supports an RC designation only for local/CI verification.
+RC3 final main CI: 7/7 passed (run 51964833130). RC4 is published; final main CI 7/7 (run 51967596411). Subsequent quality changes require new CI; see QUALITY_EVIDENCE.md. Unchecked items remain blockers for stable public production. This checklist supports an RC designation only for local/CI verification.

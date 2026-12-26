@@ -55,7 +55,7 @@ def _annualized_rate(first: float, last: float, quarters: int) -> float:
 
 
 def _cagr_forecast(train: np.ndarray, horizon: int) -> np.ndarray:
-    rate = _annualized_rate(float(train[0]), float(train[-1]), len(train))
+    rate = _annualized_rate(float(train[0]), float(train[-1]), len(train) - 1)
     quarterly_factor = max(0.0, 1.0 + rate / 100.0) ** 0.25
     return np.array([train[-1] * (quarterly_factor ** step) for step in range(1, horizon + 1)])
 
@@ -212,7 +212,7 @@ def evaluate_time_series_models(observations: List[Dict[str, Any]]) -> Dict[str,
     indices = np.array([obs["index"] for obs in observations], dtype=float)
     n = len(indices)
     if n < 12:
-        raw_rate = _annualized_rate(float(indices[0]), float(indices[-1]), max(1, n)) if n > 1 else 0.0
+        raw_rate = _annualized_rate(float(indices[0]), float(indices[-1]), max(1, n - 1)) if n > 1 else 0.0
         fallback = _model_descriptor("Historical CAGR Baseline", "baseline", {"mae": 0.0, "rmse": 0.0, "mape": None, "smape": None, "mase": None, "bias": 0.0}, 0, 0)
         return {"selected_model": fallback, "baseline_model": fallback, "average_growth_baseline": fallback, "all_models": [fallback], "multi_horizon_evaluation": [], "excluded_models": EXCLUDED_MODELS, "raw_annual_forecast_rate": raw_rate, "annual_forecast_rate": max(3.0, min(12.0, raw_rate)), "residual_std": 1.5, "validation_folds": 0, "validation_horizon_quarters": 0, "validation_method": "insufficient_observations_no_rolling_validation", "model_selection_explanation": "Insufficient observations for chronological validation; used the simple historical CAGR baseline.", "legacy_holdout": _legacy_holdout_evaluation(observations)}
 

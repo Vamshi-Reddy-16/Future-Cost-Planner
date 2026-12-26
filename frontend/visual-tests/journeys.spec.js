@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 
+test.use({ video: 'on' });
+
 test.describe('connected planning journeys', () => {
   test.beforeEach(async ({ page }) => {
     page.__consoleErrors = [];

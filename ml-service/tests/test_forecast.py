@@ -386,3 +386,10 @@ def test_source_snapshot_digest_detects_tampering(tmp_path):
     snapshot = tmp_path / "data" / "rbi_hpi_data.json"
     snapshot.write_text(snapshot.read_text() + " ")
     assert not load_asset_series("flat", str(tmp_path / "data"))[1]["provenance"]["is_verified_official"]
+
+
+def test_cagr_uses_elapsed_intervals_not_observation_count():
+    import numpy as np
+    from services.evaluation import _cagr_forecast
+    train = np.array([100 * 1.02 ** i for i in range(9)])
+    assert np.allclose(_cagr_forecast(train, 4), [100 * 1.02 ** i for i in range(9, 13)])

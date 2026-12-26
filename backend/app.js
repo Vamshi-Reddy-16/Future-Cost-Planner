@@ -19,14 +19,19 @@ app.disable('x-powered-by');
 // 1. SECURITY & LOGGING MIDDLEWARE
 // ============================================================================
 
-// JSON body parsing with reasonable size limit
-app.use(express.json({ limit: '100kb' }));
-app.use('/api', rateLimit({ windowMs: 60_000, max: Number(process.env.API_RATE_LIMIT_PER_MINUTE || 300) }));
-
 app.use((req, res, next) => {
   const requestId = crypto.randomUUID();
   req.requestId = requestId;
   res.setHeader('X-Request-ID', requestId);
+  next();
+});
+
+// Low-risk security headers for the JSON API. The frontend owns its own CSP.
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   next();
 });
 
@@ -37,15 +42,6 @@ app.use((req, res, next) => {
   let sameHost = false;
   try { sameHost = origin ? new URL(origin).host === req.headers.host : false; } catch { sameHost = false; }
   if (origin && !sameHost && !configured.includes(origin)) return res.status(403).json({ success: false, message: 'Cross-site state-changing request rejected.' });
-  next();
-});
-
-// Low-risk security headers for the JSON API. The frontend owns its own CSP.
-app.use((req, res, next) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Referrer-Policy', 'no-referrer');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   next();
 });
 
@@ -75,7 +71,7 @@ app.use((req, res, next) => {
   res.on('finish', () => {
     const duration = Date.now() - start;
     // Log only method, sanitized path, status, and duration — NEVER request body or income details
-    const sanitizedUrl = req.originalUrl.split('?')[0];
+    const sanitizedUrl = typeof req.route?.path === 'string' ? req.route.path : 'unmatched';
     recordRequest(req.method, sanitizedUrl, res.statusCode, duration);
     if (process.env.NODE_ENV !== 'test') {
       console.log(JSON.stringify({ timestamp: new Date().toISOString(), level: 'info', requestId: req.requestId, method: req.method, path: sanitizedUrl, status: res.statusCode, durationMs: duration }));
@@ -83,6 +79,10 @@ app.use((req, res, next) => {
   });
   next();
 });
+
+// Bound API traffic and payloads after common headers/logging.
+app.use('/api', rateLimit({ windowMs: 60_000, max: Number(process.env.API_RATE_LIMIT_PER_MINUTE || 300) }));
+app.use(express.json({ limit: '100kb' }));
 
 // ============================================================================
 // 2. ROUTE MOUNTING
@@ -103,12 +103,15 @@ app.use((req, res) => {
   res.status(404).json({
     success: false,
     error: 'Not Found',
-    message: `Cannot ${req.method} ${req.originalUrl}`,
+    message: 'The requested endpoint does not exist.',
   });
 });
 
 // Global error handling middleware
 app.use((err, req, res, next) => {
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ success: false, error: 'Payload Too Large', message: 'Request exceeds the 100 KB limit.' });
+  }
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
     return res.status(400).json({
       success: false,

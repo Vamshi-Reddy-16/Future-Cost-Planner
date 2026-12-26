@@ -15,23 +15,23 @@ export default function EmptyState({ message, onReset, onLoadSample, showAutomob
       </p>
 
       <div className="empty-state-actions">
-        {showAutomobile && <button
+        <button
           type="button"
           className="btn-outline"
           onClick={() => onLoadSample(ASSET_TYPES.FLAT)}
         >
           <Building2 size={16} />
           <span>Load 2-BHK Flat Sample</span>
-        </button>}
+        </button>
 
-        <button
+        {showAutomobile && <button
           type="button"
           className="btn-outline"
           onClick={() => onLoadSample(ASSET_TYPES.CAR)}
         >
           <Car size={16} />
           <span>Load Mid-SUV Sample</span>
-        </button>
+        </button>}
 
         <button
           type="button"

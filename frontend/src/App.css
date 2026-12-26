@@ -2,7 +2,7 @@
 :root {
   --ui-bg: #f4f6f8; --ui-surface: #fff; --ui-elevated: #fbfcfd; --ui-soft: #eef2f5;
   --ui-border: #dce3ea; --ui-border-strong: #c5d0da; --ui-text: #17212b; --ui-text-2: #536273;
-  --ui-muted: #718096; --ui-accent: #087b5b; --ui-accent-soft: #e0f5ed; --ui-accent-strong: #055e46;
+  --ui-muted: #59697b; --ui-accent: #087b5b; --ui-accent-soft: #e0f5ed; --ui-accent-strong: #055e46;
   --ui-blue: #526fc4; --ui-warning: #91652f; --ui-danger: #b42318; --ui-radius: 16px; --ui-radius-sm: 10px;
   --ui-shadow: 0 12px 32px rgba(25,39,52,.06); --ui-shadow-lg: 0 18px 44px rgba(25,39,52,.1);
   --chart-grid: #dfe6ec; --chart-axis: #68798a; --chart-primary: #087b5b; --chart-secondary: #526fc4; --chart-warning: #91652f;
@@ -17,7 +17,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--ui-bg); color: var(--ui-text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.5; }
 button, input, textarea, select { font: inherit; } button { border: 0; cursor: pointer; }
-button:focus-visible, input:focus-visible, details:focus-visible { outline: 3px solid color-mix(in srgb,var(--ui-accent) 45%,transparent); outline-offset: 2px; }
+button:focus-visible, input:focus-visible, details:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 2px; }
 .font-mono-num { font-variant-numeric: tabular-nums; font-family: ui-monospace,SFMono-Regular,Menlo,monospace; }
 .v2-app-shell { min-height: 100vh; display: flex; background: var(--ui-bg); }
 .v2-sidebar { width: 216px; flex: 0 0 216px; display: flex; flex-direction: column; padding: 20px 12px 16px; background: var(--ui-surface); border-right: 1px solid var(--ui-border); transition: width .2s ease,flex-basis .2s ease; z-index: 10; }

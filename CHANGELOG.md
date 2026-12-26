@@ -1,6 +1,12 @@
 # Changelog
 
-## 2.0.0-rc.4 — Unreleased
+## Next quality increment — Unreleased
+
+- Fix CAGR elapsed-quarter denominator and report nested chronological benchmark including distinct archival housing data.
+- Prevent stale UI results or implicit fallback on rejected plans; add retry and responsive keyboard regression checks.
+- Bound HTTP errors and metrics route labels; add isolated load test and CI evidence artifacts.
+
+## 2.0.0-rc.4 — 2026-12-26
 
 - Explicitly distinguish the appreciation rate actually applied from model, synthetic, fallback or user-defined assumptions.
 - Prevent frontend fallback from turning an explicit 401, 403 or 429 server denial into a successful plan.
@@ -24,4 +30,4 @@
 - Added valid PDF and CSV reports, including authenticated saved-analysis export with ownership isolation.
 - Added local MLflow registry verification, reproducible model artifacts and champion/challenger comparison.
 
-This is a local/CI verification release candidate, not a stable public production release. Official RBI/OEA observations remain unverified and no paid cloud infrastructure has been provisioned.
+This is a local/CI verification release candidate, not a stable public production release. The active RBI/OEA observations are source-workbook reconciled; publisher-signed checksums remain unavailable and no paid cloud infrastructure has been provisioned.

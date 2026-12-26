@@ -132,7 +132,7 @@ export async function calculatePlan(formData) {
     });
 
     // Explicit server policy denials are not connectivity failures; do not turn them into successful local plans.
-    if ([401, 403, 429].includes(response.status)) {
+    if ([401, 403, 413, 429].includes(response.status)) {
       const denied = await response.json().catch(() => ({}));
       return {
         success: false,
