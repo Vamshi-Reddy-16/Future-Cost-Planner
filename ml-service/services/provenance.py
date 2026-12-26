@@ -27,6 +27,7 @@ def get_dataset_provenance(asset: str, data_dir: str, snapshot_path: str) -> Dic
     normalized = "car" if str(asset).lower().strip() == "car" else "flat"
     manifest = load_provenance_manifest(data_dir)
     record = dict(manifest.get("datasets", {}).get(normalized, {}))
+    record.setdefault("manifest_version", manifest.get("manifest_version", "unknown"))
     expected = record.get("snapshot_sha256")
     actual = None
     if os.path.exists(snapshot_path):

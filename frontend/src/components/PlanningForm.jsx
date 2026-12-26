@@ -1,6 +1,7 @@
 import React from 'react';
 import { Building2, Car, RotateCcw, AlertTriangle, HelpCircle, ArrowRight } from 'lucide-react';
 import { ASSET_TYPES, ASSET_CONFIG } from '../utils/constants';
+import { shouldRenderAssetCard } from '../utils/releaseFlags';
 import { formatINR, formatToIndianWords, formatPercent } from '../utils/formatters';
 
 export default function PlanningForm({
@@ -12,6 +13,7 @@ export default function PlanningForm({
   onAssetTypeSelect,
   onReset,
   onPresetPriceSelect,
+  showAutomobile = false,
 }) {
   const currentConfig = ASSET_CONFIG[formData.assetType] || ASSET_CONFIG.Flat;
   const priceInWords = formatToIndianWords(formData.todayPrice);
@@ -23,8 +25,15 @@ export default function PlanningForm({
         <div>
           <h2 className="card-title">Asset Planning Inputs</h2>
           <p className="card-subtitle">
-            Configure your target asset and financing assumptions in Indian Rupees
+            Start with your property goal, then add only the assumptions you know. All rates are planning inputs.
           </p>
+        </div>
+
+        <div className="form-group">
+          <div className="label-with-helper"><label htmlFor="customInflationRate" className="form-label">Assumed Annual Property Appreciation <span className="optional-tag">(Optional)</span></label><span className="label-badge">User-defined</span></div>
+          <div className="input-with-affix"><input id="customInflationRate" name="customInflationRate" type="number" min="-10" max="25" step="0.1" value={formData.customInflationRate ?? ''} onChange={(e) => onChange('customInflationRate', e.target.value)} className={`form-input font-mono-num ${errors.customInflationRate ? 'input-error' : ''}`} placeholder="Leave blank for baseline" /><span className="input-suffix">% p.a.</span></div>
+          {errors.customInflationRate && <p className="field-error-msg" role="alert"><AlertTriangle size={13} />{errors.customInflationRate}</p>}
+          <p className="form-help-text">Use a personal planning assumption. It is not an authenticated housing forecast.</p>
         </div>
         <button
           type="button"
@@ -43,8 +52,8 @@ export default function PlanningForm({
           <label className="form-label" id="asset-type-label">
             Target Asset Category
           </label>
-          <div className="asset-type-grid" role="radiogroup" aria-labelledby="asset-type-label">
-            <button
+          <div className={`asset-type-grid ${showAutomobile ? 'has-automobile' : 'housing-only'}`} role="radiogroup" aria-labelledby="asset-type-label">
+            {shouldRenderAssetCard(ASSET_TYPES.FLAT, showAutomobile) && <button
               type="button"
               role="radio"
               aria-checked={formData.assetType === ASSET_TYPES.FLAT}
@@ -58,9 +67,9 @@ export default function PlanningForm({
                 <span className="asset-btn-title">Residential Flat</span>
                 <span className="asset-btn-desc">Apartment, Villa or Plot</span>
               </div>
-            </button>
+            </button>}
 
-            <button
+            {shouldRenderAssetCard(ASSET_TYPES.CAR, showAutomobile) && <button
               type="button"
               role="radio"
               aria-checked={formData.assetType === ASSET_TYPES.CAR}
@@ -74,7 +83,7 @@ export default function PlanningForm({
                 <span className="asset-btn-title">Car / Vehicle</span>
                 <span className="asset-btn-desc">EV, SUV or Sedan</span>
               </div>
-            </button>
+            </button>}
           </div>
         </div>
 

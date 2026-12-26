@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { checkMlServiceHealth } from '../services/forecasting.js';
+import { featureFlags } from '../config/features.js';
 
 const router = Router();
 const startTime = Date.now();
@@ -24,9 +25,12 @@ router.get('/health', async (req, res) => {
       scenariosEvaluation: true,
       trajectoryModeling: true,
       pythonForecasting: mlHealth.isOnline ? 'online' : 'fallback_active',
+      verifiedHousingForecast: mlHealth.data?.forecast_readiness?.housing?.ready === true,
+      releaseFlags: featureFlags(),
     },
     mlService: {
       isOnline: mlHealth.isOnline,
+      forecastReadiness: mlHealth.data?.forecast_readiness || null,
       url: process.env.ML_SERVICE_URL || 'http://127.0.0.1:8000',
     },
   });

@@ -2,11 +2,16 @@ import { Router } from 'express';
 import { validateFinanceInputs } from '../services/finance.js';
 import { calculatePlanData } from '../services/plan-calculation.js';
 import { sendError, sendSuccess } from '../utils/responses.js';
+import { featureFlags } from '../config/features.js';
 
 const router = Router();
 
 router.post('/plan/calculate', async (req, res) => {
   const inputs = req.body;
+
+  if (String(inputs?.assetType || '').toLowerCase() === 'car' && !featureFlags().automobilePlanning) {
+    return sendError(res, 403, 'Feature Disabled', 'Automobile planning is disabled in the current housing-focused release.');
+  }
 
   if (!inputs || typeof inputs !== 'object' || Array.isArray(inputs)) {
     return sendError(

@@ -195,7 +195,61 @@ export async function calculatePlan(formData) {
   }
 }
 
+export async function requestFinancialIntelligence(operation, payload, timeoutMs = 10000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const route = String(operation).startsWith('ai/') ? `/api/${operation}` : `/api/financial/${operation}`;
+    const response = await fetch(`${BASE_URL}${route}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload || {}),
+      signal: controller.signal,
+    });
+    const body = await response.json();
+    if (!response.ok || body?.success !== true || !body.data) throw new Error(body?.message || body?.detail?.message || `HTTP ${response.status}`);
+    return { success: true, data: body.data };
+  } catch (error) {
+    return { success: false, error: error.name === 'AbortError' ? 'Analysis timed out.' : error.message };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function requestAssistant(message, profile = {}, messages = [], timeoutMs = 15000) {
+  const result = await requestFinancialIntelligence('ai/chat', { message, profile, messages }, timeoutMs);
+  return result;
+}
+
+async function authRequest(path, options = {}) {
+  try {
+    const response = await fetch(`${BASE_URL}/api/auth${path}`, { ...options, credentials: 'include', headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
+    const body = await response.json();
+    return response.ok && body?.success ? body : { success: false, error: body?.message || 'Account request failed.' };
+  } catch (error) { return { success: false, error: 'Account service unavailable.' }; }
+}
+export const registerAccount = (payload) => authRequest('/register', { method: 'POST', body: JSON.stringify(payload) });
+export const loginAccount = (payload) => authRequest('/login', { method: 'POST', body: JSON.stringify(payload) });
+export const getCurrentAccount = () => authRequest('/me', { method: 'GET' });
+export const logoutAccount = () => authRequest('/logout', { method: 'POST', body: '{}' });
+export const deleteAccount = () => authRequest('/account', { method: 'DELETE' });
+export async function saveWorkspaceResource(type, payload) {
+  try {
+    const response = await fetch(`${BASE_URL}/api/workspace/${type}`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const body = await response.json();
+    return response.ok && body?.success ? body : { success: false, error: body?.message || 'Sign in to save this analysis.' };
+  } catch { return { success: false, error: 'Account service unavailable.' }; }
+}
+
 export default {
   checkApiHealth,
   calculatePlan,
+  requestFinancialIntelligence,
+  requestAssistant,
+  registerAccount,
+  loginAccount,
+  getCurrentAccount,
+  logoutAccount,
+  deleteAccount,
+  saveWorkspaceResource,
 };

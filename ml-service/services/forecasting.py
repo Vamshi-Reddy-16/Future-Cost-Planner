@@ -8,7 +8,7 @@ from typing import Any, Dict
 
 from services.data_loader import load_asset_series, normalize_asset_key
 from services.evaluation import evaluate_time_series_models
-from services.preprocessing import preprocess_observations
+from services.preprocessing import freshness_report, preprocess_observations
 
 
 def build_data_source_info(
@@ -25,17 +25,29 @@ def build_data_source_info(
 
     provenance = source_meta.get("provenance", {})
     is_verified_official = bool(provenance.get("is_verified_official", False))
+    freshness = freshness_report(processed.get("records", []))
     return {
         "agency": source_meta.get("source", "Reserve Bank of India / DPIIT"),
         "series_name": source_meta.get("name", "Asset Price Index"),
         "base_year": source_meta.get("base_year", "2010-11 = 100"),
         "frequency": source_meta.get("frequency", "Quarterly"),
         "date_range": source_meta.get("date_range", processed.get("date_range", "2011 to 2024")),
+        "latest_observation_date": (processed.get("records") or [{}])[-1].get("date"),
+        "latest_observation_period": (processed.get("records") or [{}])[-1].get("period"),
+        "data_freshness_status": freshness["status"],
+        "freshness": freshness,
         "units": source_meta.get("units", "Index points / YoY %"),
         "is_sample_mode": is_sample,
         "is_verified_official": is_verified_official,
         "is_real_data_backed": bool(not is_sample),
         "provenance": provenance,
+        "dataset_version": provenance.get("manifest_version") or source_meta.get("dataset_version") or "inherited-snapshot",
+        "geographic_scope": source_meta.get("coverage") or "National benchmark; geographic scope not independently authenticated",
+        "city_forecast_support": {
+            "available": False,
+            "supported_cities": [],
+            "fallback": "National benchmark only; no city-specific forecast is silently substituted.",
+        },
         "asset_index_note": limitations_note,
         "cpi_distinction_notice": (
             "Methodology notice: General MoSPI CPI was NOT used as a direct price index. "
@@ -172,6 +184,9 @@ def generate_asset_forecast(asset: str, years: int, data_dir: str) -> Dict[str, 
             "test_mae": eval_results["selected_model"]["mae"],
             "test_rmse": eval_results["selected_model"]["rmse"],
             "test_mape": eval_results["selected_model"].get("mape"),
+            "test_smape": eval_results["selected_model"].get("smape"),
+            "test_mase": eval_results["selected_model"].get("mase"),
+            "forecast_bias": eval_results["selected_model"].get("bias"),
             "validation_folds": eval_results.get("validation_folds", 0),
             "validation_horizon_quarters": eval_results.get("validation_horizon_quarters", 0),
             "validation_horizon_years": eval_results.get("validation_horizon_years", 0),
@@ -179,11 +194,15 @@ def generate_asset_forecast(asset: str, years: int, data_dir: str) -> Dict[str, 
             "evaluation_units": eval_results.get("evaluation_units", {}),
             "primary_metric": eval_results.get("model_selection_metric", "rolling_origin_rmse"),
             "model_selection_explanation": eval_results.get("model_selection_explanation"),
+            "candidate_models": [model["name"] for model in eval_results.get("all_models", [])],
+            "multi_horizon": eval_results.get("multi_horizon_evaluation", []),
+            "excluded_models": eval_results.get("excluded_models", []),
             "legacy_holdout": eval_results.get("legacy_holdout"),
             "note": "Primary evaluation uses identical expanding chronological forecast origins and horizons with no future data leakage. Validation supports model comparison, not reliable long-term accuracy claims.",
         },
         "uncertainty": {
             "method": "empirical_validation_rate_error_with_sqrt_time_extension",
+            "calibration_status": "not_calibrated_as_a_prediction_interval",
             "validation_rate_error_rmse": validation_rate_rmse,
             "validation_rate_error_mae": eval_results.get("validation_rate_error_mae"),
             "validated_horizon_years": validation_horizon_years,

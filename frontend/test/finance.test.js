@@ -421,3 +421,19 @@ describe('Part 2 - Pure JavaScript Financial Calculation Engine (finance.js)', (
     });
   });
 });
+
+describe('Housing refinement edge cases', () => {
+  it('accepts a bounded negative appreciation assumption and rejects invalid values', () => {
+    const valid = validateFinanceInputs({ todayPrice: 5_000_000, years: 5, downPaymentPercent: 20, interestRate: 8, tenureYears: 20, customInflationRate: -5 });
+    const invalid = validateFinanceInputs({ todayPrice: 5_000_000, years: 5, downPaymentPercent: 20, interestRate: 8, tenureYears: 20, customInflationRate: -11 });
+    assert.equal(valid.isValid, true);
+    assert.equal(invalid.isValid, false);
+  });
+
+  it('keeps zero appreciation and zero salary growth finite', () => {
+    const result = computePlanResults({ assetType: 'Flat', todayPrice: 5_000_000, years: 5, downPaymentPercent: 20, interestRate: 0, tenureYears: 20, currentMonthlyIncome: 100_000, customInflationRate: 0, salaryGrowthRate: 0 });
+    assert.equal(result.futurePrice, 5_000_000);
+    assert.equal(result.affordability.projectedMonthlyIncome, 100_000);
+    assert.ok(Number.isFinite(result.emi));
+  });
+});

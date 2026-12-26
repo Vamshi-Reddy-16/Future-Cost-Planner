@@ -39,3 +39,23 @@ The inherited source download dates were not recorded and therefore remain `null
 6. Only after complete reconciliation should `verification_status` change from `unverified`.
 
 Until this procedure is completed, the application continues to show provenance warnings and uses the inherited snapshots only as explicitly unverified planning/demo data.
+
+## Phase 2 acquisition audit
+
+The following authoritative catalogues were located for future ingestion work, but no auxiliary observations were downloaded into the repository during this phase:
+
+| Dataset | Official reference | Intended use | Status |
+|---|---|---|---|
+| NHB RESIDEX | [NHB RESIDEX methodology](https://www.nhb.org.in/wp-content/uploads/2023/12/WHITE-PAPER-NHB-RESIDEX-METHODOLOGY.pdf) | City-level residential price index; methodology states quarterly city coverage and a 2007 base. | Methodology located; complete city time-series extract and redistribution terms not obtained. Not used. |
+| MoSPI CPI | [MoSPI CPI warehouse/catalogue](https://esankhyiki.mospi.gov.in/catalogue-main/catalogue?page=1&product=CPI) | General retail-inflation context only, never a direct house-price or car-price proxy. | Official catalogue located; not used as an asset-price series. |
+| RBI policy rates | [RBI DBIE key-rate path](https://data.rbi.org.in) | Potential external financing-regime context. | Official access path located; no series ingested because future values and origin-available history were not packaged. |
+| Steel/cement, FX and other macro indicators | Official agency portals require series-specific extracts and release/licensing checks. | Candidate external regressors only. | Not ingested; no authenticated, origin-aligned extract available. |
+
+No city-specific forecast is exposed. Hyderabad, Bengaluru, Mumbai, Delhi, Pune and Chennai are architectural targets only; a city becomes selectable only after a complete, sufficiently long and provenance-authenticated city series is added. The current API explicitly reports national benchmark scope and national fallback rather than substituting a national value as a city forecast.
+## Sprint audit status
+
+The inherited residential and automobile snapshots remain unverified. The SHA-256 values in `ml-service/data/provenance_manifest.json` verify repository file integrity only; they do not authenticate the observation values against RBI or DPIIT/OEA source files. The manifest also records missing retrieval dates and unreproducible quarter transformations.
+
+The new `ml-service/scripts/import_official_housing.py` accepts an owner-downloaded CSV, validates `period,index`, preserves original fiscal labels and emits a SHA-256 plus `pending_reconciliation` status. No official source file was acquired in the restricted environment, so no dataset was promoted to verified.
+
+The authorized source check located current RBI releases using a 2022-23 base and current OEA material describing a 2022-23 WPI revision/linking caution. These newer series are not compatible with the inherited base-year snapshots without an explicit bridge; no bridge was introduced.

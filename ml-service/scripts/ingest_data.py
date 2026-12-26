@@ -14,7 +14,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from services.data_loader import load_asset_series
-from services.preprocessing import preprocess_observations, save_processed_series
+from services.preprocessing import preprocess_observations, save_processed_series, validate_observations
 from services.provenance import get_dataset_provenance
 
 
@@ -28,6 +28,7 @@ def main() -> int:
 
     observations, metadata, is_sample = load_asset_series(args.asset, args.data_dir)
     processed = preprocess_observations(observations, fill_missing=False)
+    quality_report = validate_observations(observations)
     provenance = metadata.get("provenance", {})
     payload = {
         "asset": args.asset,
@@ -39,6 +40,7 @@ def main() -> int:
             "date_range": processed["date_range"],
             "frequency_consistent": processed["frequency_consistent"],
             "missing_values_handled": processed["missing_values_handled"],
+            "quality_report": quality_report,
         },
         "observations": processed["records"],
     }
@@ -56,6 +58,7 @@ def main() -> int:
         "is_sample_mode": is_sample,
         "is_verified_official": bool(provenance.get("is_verified_official", False)),
         "source_sha256": provenance.get("integrity_sha256"),
+        "quality_report": quality_report,
     }, indent=2))
     return 0
 

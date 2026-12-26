@@ -60,6 +60,8 @@ Status: **Partially implemented; optional tracking dependencies remain environme
 
 Existing deterministic stress, sensitivity, and Monte Carlo code is retained. Release-gated behavior and reproducible seeds require broader API and UI verification.
 
+Current evidence: the connected dashboard exposes ten financial-intelligence operations, including digital twin planning, seeded Monte Carlo, rent-vs-buy, loan amortization with prepayment inputs, stress testing, sensitivity, affordability, goal optimization, buy timing, and salary-target analysis. Playwright exercises rent-vs-buy, the loan schedule, Monte Carlo, and JSON report download against live ML and backend services. The 1,000-scenario shared-engine regression remains green. These features remain assumption-based planning tools, not lender or investment advice.
+
 ## Phase 6 — Expanded planning
 
 Status: **Partially implemented**
@@ -76,13 +78,15 @@ The existing deterministic tool orchestration, provider abstraction, citations, 
 
 Status: **Partially implemented**
 
-The existing dashboard, themes, responsive layout, charts, loading states, and feature gates are retained. Playwright light/dark desktop/mobile smoke tests now pass; broader accessibility and journey coverage remain outstanding.
+The existing dashboard, themes, responsive layout, charts, loading states, and feature gates are retained. Playwright light/dark desktop/mobile smoke tests pass 2/2, and connected journeys pass 2/2 including rent-vs-buy, loan amortization, Monte Carlo, report download, and tablet overflow checks. PDF export, full account/settings surfaces, and broad automated accessibility assertions remain outstanding.
 
 ## Phase 9 — MLOps
 
-Status: **Not complete**
+Status: **Partially implemented; local execution verified, production tracking not configured**
 
 Added reproducible model-evaluation and PSI drift commands, DVC pipeline metadata, and an optional MLflow recorder that reports `not_configured` unless MLflow and a tracking URI are explicitly installed/configured. No model registry claim is made without a live tracking server.
+
+Local evidence on 2026-12-26: MLflow SQLite evaluation completed for flat (`2cfee8214f964c8d93764ba619edc65e`) and car (`3a9ae920b6d0461fa68ec4d98671e783`); `dvc repro --no-run-cache` executed both stages and generated `ml-service/dvc.lock`; controlled shifted and unchanged-series drift tests passed. Retrieval returned four cited results through the explicit lexical fallback because `all-MiniLM-L6-v2` is not cached locally. A versioned embedding model, hosted registry, remote DVC, and drift scheduling are still required for production MLOps.
 
 ## Phase 10 — Security and production engineering
 
@@ -96,7 +100,7 @@ Implemented in this increment: process-local/Redis API rate limiting, CSP on the
 
 Status: **Partially complete**
 
-Automated unit/integration suites pass, Playwright visual tests pass for light/dark desktop/mobile, and npm audits for backend/frontend report zero vulnerabilities. The Python audit command reports no known vulnerabilities for `ml-service/requirements.txt`. Real Mongo integration passes 4/4 using an isolated local runtime. Docker is not installed on this host, so Compose build/network verification remains outstanding. GitHub Actions now includes Mongo integration, Playwright, Python audit, and Docker validation jobs.
+Automated unit/integration suites pass: shared 4/4, ML 45, backend 51 plus Mongo integration 4/4, frontend 72, production build, and Playwright visual/journey suites 2/2 each. npm audits for backend/frontend report zero vulnerabilities and `pip-audit` reports no known vulnerabilities for `ml-service/requirements.txt`. Docker is not installed on this host, so Compose build/network verification remains outstanding. GitHub Actions includes Mongo integration, Playwright, Python audit, and Docker validation jobs; the Playwright job now creates the ML virtualenv at the repository-level path expected by its web-server configuration.
 
 ## Phase 12 — Cloud deployment preparation
 

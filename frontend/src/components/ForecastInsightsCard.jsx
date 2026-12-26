@@ -22,13 +22,13 @@ function HistoricalTooltip({ active, payload, label }) {
       <p className="tooltip-title">{label} (Observed)</p>
       <div className="tooltip-items">
         <div className="tooltip-item-row">
-          <span className="tooltip-dot" style={{ backgroundColor: '#0F172A' }} />
+          <span className="tooltip-dot" style={{ backgroundColor: 'var(--chart-primary)' }} />
           <span className="tooltip-name">Index Level:</span>
           <span className="tooltip-val font-mono-num">{row?.index}</span>
         </div>
         {row?.yoy_growth !== null && row?.yoy_growth !== undefined && (
           <div className="tooltip-item-row">
-            <span className="tooltip-dot" style={{ backgroundColor: '#0D7A53' }} />
+            <span className="tooltip-dot" style={{ backgroundColor: 'var(--chart-secondary)' }} />
             <span className="tooltip-name">YoY Change:</span>
             <span className="tooltip-val font-mono-num">{formatPercent(row.yoy_growth, 2)}</span>
           </div>
@@ -46,21 +46,21 @@ function ForecastTooltip({ active, payload, label }) {
       <p className="tooltip-title">Year {label} (Projected Estimate)</p>
       <div className="tooltip-items">
         <div className="tooltip-item-row">
-          <span className="tooltip-dot" style={{ backgroundColor: '#0D7A53' }} />
+          <span className="tooltip-dot" style={{ backgroundColor: 'var(--chart-primary)' }} />
           <span className="tooltip-name">Projected Rate:</span>
           <span className="tooltip-val font-mono-num">
             {formatPercent(row?.projected_annual_inflation, 2)} p.a.
           </span>
         </div>
         <div className="tooltip-item-row">
-          <span className="tooltip-dot" style={{ backgroundColor: '#B45309' }} />
+          <span className="tooltip-dot" style={{ backgroundColor: 'var(--chart-warning)' }} />
           <span className="tooltip-name">Uncertainty Range:</span>
           <span className="tooltip-val font-mono-num">
             {formatPercent(row?.uncertainty_lower_bound_percent, 2)} – {formatPercent(row?.uncertainty_upper_bound_percent, 2)}
           </span>
         </div>
         <div className="tooltip-item-row">
-          <span className="tooltip-dot" style={{ backgroundColor: '#64748B' }} />
+          <span className="tooltip-dot" style={{ backgroundColor: 'var(--chart-axis)' }} />
           <span className="tooltip-name">Compounding Factor:</span>
           <span className="tooltip-val font-mono-num">{row?.cumulative_compounding_multiplier}x</span>
         </div>
@@ -129,13 +129,13 @@ export default function ForecastInsightsCard({ results }) {
               <span className="forecast-meta-label">Selected Model</span>
               <strong className="forecast-meta-value">{pf.selectedModel?.name || pf.forecastingModel}</strong>
               <span className="forecast-meta-sub font-mono-num">
-                Validation MAE: {pf.evaluation?.test_mae} | RMSE: {pf.evaluation?.test_rmse} | MAPE: {pf.evaluation?.test_mape ?? 'N/A'}
+                MAE: {pf.evaluation?.test_mae} | RMSE: {pf.evaluation?.test_rmse} | MAPE: {pf.evaluation?.test_mape ?? 'N/A'} | sMAPE: {pf.evaluation?.test_smape ?? 'N/A'}
               </span>
             </div>
 
             <div className="forecast-meta-box">
               <span className="forecast-meta-label">Rolling-Origin Validation</span>
-              <strong className="forecast-meta-value">{pf.evaluation?.holdout_window || 'Expanding windows'}</strong>
+              <strong className="forecast-meta-value">{pf.evaluation?.validation_method === 'expanding_window_rolling_origin' ? 'Expanding windows' : pf.evaluation?.holdout_window || 'Unavailable'}</strong>
               <span className="forecast-meta-sub">
                 {pf.evaluation?.validation_folds ?? 0} folds × {pf.evaluation?.validation_horizon_quarters ?? 0} quarters; train: {pf.evaluation?.training_window || 'expanding windows'} (no future leakage)
               </span>
@@ -148,7 +148,27 @@ export default function ForecastInsightsCard({ results }) {
                 {pf.dataSource?.agency} ({pf.dataSource?.date_range})
               </span>
             </div>
+
+            <div className="forecast-meta-box">
+              <span className="forecast-meta-label">Geographic scope</span>
+              <strong className="forecast-meta-value">National benchmark</strong>
+              <span className="forecast-meta-sub">City-specific forecasts are not available without authenticated city series.</span>
+            </div>
           </div>
+
+          {Array.isArray(pf.evaluation?.multi_horizon) && pf.evaluation.multi_horizon.length > 0 && (
+            <details className="forecast-multi-horizon">
+              <summary>View multi-horizon validation</summary>
+              <div className="forecast-horizon-grid">
+                {pf.evaluation.multi_horizon.map((window) => (
+                  <div className="forecast-horizon-item" key={`${window.horizon_quarters}-${window.validation_folds}`}>
+                    <strong>{window.horizon_quarters} quarter{window.horizon_quarters === 1 ? '' : 's'}</strong>
+                    <span>{window.validation_folds} folds · {window.selected_model}</span>
+                  </div>
+                ))}
+              </div>
+            </details>
+          )}
 
           {pf.evaluation?.model_selection_explanation && (
             <div className="forecast-fallback-panel">
@@ -174,19 +194,19 @@ export default function ForecastInsightsCard({ results }) {
                     <AreaChart data={historicalObs} margin={{ top: 10, right: 12, left: 0, bottom: 5 }}>
                       <defs>
                         <linearGradient id="histIdxGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#0F172A" stopOpacity={0.14} />
-                          <stop offset="95%" stopColor="#0F172A" stopOpacity={0.01} />
+                          <stop offset="5%" stopColor="var(--chart-secondary)" stopOpacity={0.16} />
+                          <stop offset="95%" stopColor="var(--chart-secondary)" stopOpacity={0.01} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                      <XAxis dataKey="period" stroke="#64748B" fontSize={11} minTickGap={24} tickLine={false} />
-                      <YAxis stroke="#64748B" fontSize={11} tickLine={false} domain={['auto', 'auto']} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
+                      <XAxis dataKey="period" stroke="var(--chart-axis)" fontSize={11} minTickGap={24} tickLine={false} />
+                      <YAxis stroke="var(--chart-axis)" fontSize={11} tickLine={false} domain={['auto', 'auto']} />
                       <Tooltip content={<HistoricalTooltip />} />
                       <Area
                         type="monotone"
                         dataKey="index"
                         name="Observed Index"
-                        stroke="#0F172A"
+                        stroke="var(--chart-secondary)"
                         strokeWidth={2}
                         fill="url(#histIdxGrad)"
                       />
@@ -209,16 +229,16 @@ export default function ForecastInsightsCard({ results }) {
                 <div style={{ width: '100%', height: 220 }}>
                   <ResponsiveContainer width="100%" height="100%">
                     <ComposedChart data={trajectory} margin={{ top: 10, right: 12, left: 0, bottom: 5 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                       <XAxis
                         dataKey="year"
-                        stroke="#64748B"
+                        stroke="var(--chart-axis)"
                         fontSize={11}
                         tickLine={false}
                         tickFormatter={(y) => `Y${y}`}
                       />
                       <YAxis
-                        stroke="#64748B"
+                        stroke="var(--chart-axis)"
                         fontSize={11}
                         tickLine={false}
                         tickFormatter={(v) => `${v}%`}
@@ -230,7 +250,7 @@ export default function ForecastInsightsCard({ results }) {
                         type="monotone"
                         dataKey="uncertainty_upper_bound_percent"
                         name="Upper Bound (%)"
-                        stroke="#D97706"
+                        stroke="var(--chart-warning)"
                         strokeWidth={1.5}
                         strokeDasharray="4 4"
                         dot={false}
@@ -239,7 +259,7 @@ export default function ForecastInsightsCard({ results }) {
                         type="monotone"
                         dataKey="projected_annual_inflation"
                         name="Projected Rate (%)"
-                        stroke="#0D7A53"
+                        stroke="var(--chart-primary)"
                         strokeWidth={2.5}
                         dot={{ r: 2.5 }}
                       />
@@ -247,7 +267,7 @@ export default function ForecastInsightsCard({ results }) {
                         type="monotone"
                         dataKey="uncertainty_lower_bound_percent"
                         name="Lower Bound (%)"
-                        stroke="#64748B"
+                        stroke="var(--chart-axis)"
                         strokeWidth={1.5}
                         strokeDasharray="4 4"
                         dot={false}

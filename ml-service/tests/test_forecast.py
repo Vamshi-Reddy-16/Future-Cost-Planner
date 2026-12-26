@@ -225,6 +225,32 @@ def test_api_reads_do_not_write_processed_snapshots(tmp_path):
     assert not (data_dir / "processed").exists()
 
 
+def test_public_mode_rejects_unverified_data_driven_forecast(monkeypatch):
+    monkeypatch.setenv("PUBLIC_REQUIRE_VERIFIED_HOUSING_DATA", "true")
+    response = client.get("/forecast?asset=flat&years=2")
+    assert response.status_code == 503
+    assert "Verified housing data" in str(response.json())
+
+
+def test_release_feature_flags_disable_automobiles_and_monte_carlo(monkeypatch):
+    from services.release_config import release_flags
+    monkeypatch.setenv("PUBLIC_BETA_HOUSING_ONLY", "true")
+    monkeypatch.setenv("FEATURE_MONTE_CARLO", "false")
+    flags = release_flags()
+    assert flags["housing_only"] is True
+    assert flags["monte_carlo"] is False
+
+
+def test_official_importer_preserves_fiscal_mapping_and_pending_status(tmp_path):
+    from scripts.import_official_housing import import_csv
+    source = tmp_path / "housing.csv"
+    source.write_text("period,index\nQ4:2022-23,100\nQ1:2023-24,101\n", encoding="utf-8")
+    rows = import_csv(source)
+    assert rows[0]["source_period"] == "Q4:2022-23"
+    assert rows[0]["period"] == "2023-Q1"
+    assert rows[1]["period"] == "2023-Q2"
+
+
 def test_preprocessing_handles_missing_values_and_chronological_order():
     from services.preprocessing import preprocess_observations, chronological_train_test_split
 
@@ -257,6 +283,32 @@ def test_forward_fill_requires_explicit_opt_in():
         fill_missing=True,
     )
     assert [row["index"] for row in processed["records"]] == [100.0, 100.0, 105.0]
+
+
+def test_quality_report_detects_duplicates_and_gaps_without_mutating_input():
+    from services.preprocessing import validate_observations
+
+    rows = [
+        {"period": "2020-Q1", "year": 2020, "quarter": 1, "index": 100.0},
+        {"period": "2020-Q1", "year": 2020, "quarter": 1, "index": 101.0},
+        {"period": "2020-Q3", "year": 2020, "quarter": 3, "index": 103.0},
+    ]
+    report = validate_observations(rows)
+    assert report["duplicate_periods"] == 1
+    assert report["missing_quarters"] == 1
+    assert report["is_valid"] is False
+    assert len(rows) == 3
+
+
+def test_multi_horizon_evaluation_reports_only_supported_folds():
+    from services.evaluation import evaluate_time_series_models
+
+    observations = [{"period": f"{2010 + (i // 4)}-Q{(i % 4) + 1}", "index": 100.0 + i} for i in range(56)]
+    result = evaluate_time_series_models(observations)
+    horizons = {item["horizon_quarters"]: item["validation_folds"] for item in result["multi_horizon_evaluation"]}
+    assert horizons == {1: 28, 4: 7, 8: 3, 12: 2}
+    assert 20 not in horizons
+    assert result["selected_model"]["validation_folds"] == 7
 
 
 def test_rolling_validation_has_identical_horizons_and_no_future_leakage():
@@ -293,7 +345,9 @@ def test_constant_and_negative_growth_expose_raw_rate_and_apply_planning_bound()
 def test_model_metrics_and_uncertainty_metadata_are_exposed():
     payload = client.get("/forecast?asset=car&years=5").json()["data"]
     assert payload["selected_model"]["mape"] is not None
-    assert len(payload["all_models_evaluated"]) == 3
+    assert len(payload["all_models_evaluated"]) >= 3
+    assert {"Naive Last Observation", "Damped Holt Trend"}.issubset({model["name"] for model in payload["all_models_evaluated"]})
+    assert payload["evaluation"]["multi_horizon"]
     assert payload["evaluation"]["primary_metric"] == "rolling_origin_rmse"
     assert payload["uncertainty"]["is_calibrated_confidence_interval"] is False
     assert "raw_projected_annual_inflation_rate" in payload["forecast"]

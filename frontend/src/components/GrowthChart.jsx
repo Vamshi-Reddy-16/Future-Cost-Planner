@@ -121,30 +121,30 @@ export default function GrowthChart({
           >
             <defs>
               <linearGradient id="assetGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#0F172A" stopOpacity={0.08} />
-                <stop offset="95%" stopColor="#0F172A" stopOpacity={0.00} />
+                <stop offset="5%" stopColor="var(--chart-primary)" stopOpacity={0.12} />
+                <stop offset="95%" stopColor="var(--chart-primary)" stopOpacity={0.00} />
               </linearGradient>
               <linearGradient id="dpGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#0D7A53" stopOpacity={0.15} />
-                <stop offset="95%" stopColor="#0D7A53" stopOpacity={0.00} />
+                <stop offset="5%" stopColor="var(--chart-secondary)" stopOpacity={0.15} />
+                <stop offset="95%" stopColor="var(--chart-secondary)" stopOpacity={0.00} />
               </linearGradient>
             </defs>
 
-            <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
 
             <XAxis
               dataKey="yearLabel"
-              stroke="#64748B"
+              stroke="var(--chart-axis)"
               fontSize={12}
               tickLine={false}
-              axisLine={{ stroke: '#CBD5E1' }}
+              axisLine={{ stroke: 'var(--chart-grid)' }}
             />
 
             <YAxis
-              stroke="#64748B"
+              stroke="var(--chart-axis)"
               fontSize={12}
               tickLine={false}
-              axisLine={{ stroke: '#CBD5E1' }}
+              axisLine={{ stroke: 'var(--chart-grid)' }}
               tickFormatter={(val) => formatCompactINR(val)}
             />
 
@@ -161,7 +161,7 @@ export default function GrowthChart({
                   type="monotone"
                   dataKey="assetPrice"
                   name={`Projected ${assetType} Price (${formatPercent(inflationRate)} inflation)`}
-                  stroke="#0F172A"
+                  stroke="var(--chart-primary)"
                   strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#assetGradient)"
@@ -170,7 +170,7 @@ export default function GrowthChart({
                   type="monotone"
                   dataKey="downPaymentTarget"
                   name="Required Down Payment Target"
-                  stroke="#0D7A53"
+                  stroke="var(--chart-secondary)"
                   strokeWidth={2}
                   fillOpacity={1}
                   fill="url(#dpGradient)"
@@ -182,25 +182,25 @@ export default function GrowthChart({
                   type="monotone"
                   dataKey="assetPrice"
                   name={`Projected ${assetType} Price (${formatPercent(inflationRate)} p.a.)`}
-                  stroke="#0F172A"
+                  stroke="var(--chart-primary)"
                   strokeWidth={2.5}
-                  dot={{ r: 3, fill: '#0F172A' }}
+                  dot={{ r: 3, fill: 'var(--chart-primary)' }}
                 />
                 <Area
                   type="monotone"
                   dataKey="annualIncome"
                   name={`Projected Annual Salary (at ${formatPercent(displaySalaryRate)} p.a. hike)`}
-                  stroke="#0D7A53"
+                  stroke="var(--chart-secondary)"
                   strokeWidth={2}
                   fillOpacity={1}
                   fill="url(#dpGradient)"
-                  dot={{ r: 3, fill: '#0D7A53' }}
+                  dot={{ r: 3, fill: 'var(--chart-secondary)' }}
                 />
                 <Line
                   type="monotone"
                   dataKey="downPaymentTarget"
                   name="Down Payment Target"
-                  stroke="#B45309"
+                  stroke="var(--chart-warning)"
                   strokeWidth={1.8}
                   strokeDasharray="4 4"
                   dot={false}

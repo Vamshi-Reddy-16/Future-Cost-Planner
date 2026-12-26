@@ -47,6 +47,8 @@ frontend/test-results/
 
 # Reproducible local preprocessing outputs (regenerate from raw snapshots)
 ml-service/data/processed/
+ml-service/reports/
+ml-service/.dvc/tmp/
 
 # Local deployment artifacts
 .docker/
