@@ -1,0 +1,4 @@
+# Optional production MLOps dependencies; install only when the services are configured.
+mlflow>=2.19.0
+dvc>=3.58.0
+sentence-transformers>=3.4.0

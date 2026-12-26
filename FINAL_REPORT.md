@@ -213,3 +213,82 @@ git push -u origin main
 ```
 
 Configure the owner's Git identity before committing if it is not already configured. Re-run the online dependency audits and complete the official-data reconciliation before describing the historical snapshots as verified.
+
+## 20. V2 Phase 2 & 3 implementation report
+
+### Data intelligence
+
+The inherited 56-quarter flat and 52-quarter car snapshots remain unverified and unchanged. The pipeline now produces non-mutating quality reports for schema errors, duplicate periods, invalid values and missing quarters. API forecast requests continue to preprocess in memory only. Official RBI HPI, NHB RESIDEX, DPIIT/OEA WPI, MoSPI CPI and RBI key-rate references were investigated; no new auxiliary observations were acquired or presented as verified. City-specific forecasts remain unavailable until authenticated city-level data is supplied.
+
+### Forecasting models and evaluation
+
+Implemented lightweight candidates: Naive Last Observation, Historical CAGR, Historical Average Growth, Holt Linear Trend and Damped Holt Trend. ARIMA/SARIMA, SARIMAX and boosting are explicitly excluded because no suitable dependency/external-regressor history is available and the inherited series are too short.
+
+| Asset | Selected model | Applied rate | Primary validation | CAGR RMSE | Average RMSE | Holt RMSE | Damped Holt RMSE |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Flat | Holt | 6.08% | 7 folds × 4 quarters | 7.43 | 7.97 | 3.75 | 4.50 |
+| Car | Historical CAGR | 5.47% | 6 folds × 4 quarters | 2.73 | 2.69 | 3.03 | 3.23 |
+
+Multi-horizon fold counts are reported only where at least two expanding folds exist: flat 1q/28, 4q/7, 8q/3, 12q/2; car 1q/26, 4q/6, 8q/3, 12q/2. The 20-quarter horizon is omitted. API metadata now includes sMAPE, MASE, bias, candidate/excluded models, dataset version, geographic scope and multi-horizon comparisons. Uncertainty remains an empirical planning range, not a calibrated prediction interval.
+
+### V2 verification
+
+- Python: 20 passed, 1 existing Starlette/httpx deprecation warning.
+- Frontend: 68 passed.
+- Frontend production build: passed.
+- Backend socket-free financial and integration cases passed; four socket cases remain blocked by sandbox `listen EPERM`. The owner-reported macOS backend baseline remains 40/40.
+- Phase 1 uncommitted changes were preserved. No commit, push, merge, dataset replacement or deployment was performed.
+
+## 21. V2 Phases 4 & 5 implementation report
+
+Added an isolated financial-intelligence module and additive `/financial/*` FastAPI endpoints, proxied through Express `/api/financial/*`. The implementation covers extended profiles, user-configured acquisition costs, deterministic feasibility planning, reverse affordability, year-by-year optimization, rent-versus-buy, buy-now-versus-later, amortization/prepayment, sensitivity analysis and seeded Monte Carlo simulation.
+
+Monte Carlo uses bounded annual shocks, validated correlation matrices, explicit seeds and a 20,000 simulation ceiling. Percentiles are returned at p10/p25/p50/p75/p90 for future price, EMI, down payment and savings shortfall. Achievement and affordability frequencies are disclosed as assumption-based simulation frequencies, not calibrated probabilities.
+
+Verification: Python `26 passed` with one existing dependency warning; frontend `68 passed`; frontend production build passed. Socket-bound backend tests remain blocked by the sandbox's `listen EPERM`; socket-free financial and integration cases passed. No existing financial formulas, historical datasets or forecasting algorithms were replaced.
+
+## 22. V2 Phase 6 implementation report
+
+Implemented an optional grounded assistant without replacing deterministic calculations. Acquisition-cost inputs are exposed in the intelligence panel and included consistently in deterministic and seeded Monte Carlo targets. Added required salary-growth search, configurable deterministic stress scenarios, an allowlisted financial tool registry, offline lexical retrieval, source metadata, prompt-injection-safe orchestration, provider status, and Express/FastAPI AI routes.
+
+The default provider is unconfigured (`none`). OpenAI-compatible and Ollama adapters are available through server-only environment variables, but no live provider was configured or verified. Retrieval is explicitly lexical, not semantic vector retrieval; no model download or request-time index write occurs. Inherited historical datasets remain unverified and official-reference documents do not authenticate them.
+
+Verification for this phase: Python `30 passed`, one pre-existing Starlette/httpx deprecation warning; frontend `68 passed`; frontend production build passed. Backend syntax passed and the socket-free subset passed `21`; four socket-bound tests remain blocked in this sandbox by `listen EPERM` (the owner’s prior macOS baseline remains 40/40). No commit, push, merge or deployment was performed.
+
+New documentation: `docs/AI_ARCHITECTURE.md`, `docs/RAG_METHODOLOGY.md`, `docs/AI_EVALUATION.md`, and `docs/AI_SETUP.md`. The assistant is ready for deterministic local demonstration; live-provider quality, semantic embedding retrieval, authentication and persistent user accounts remain future work.
+
+## 23. V2 Phase 7 implementation report
+
+Added optional MongoDB/Mongoose schema and connection architecture, server-side session authentication, scrypt password hashing, owner-scoped workspace resources, explicit conversation persistence consent, contribution idempotency, password change, account deletion and an account workspace panel. Anonymous calculation and forecasting routes remain independent of database availability.
+
+Actual verification: backend authentication/ownership tests `3 passed`; existing finance tests in the targeted run `15 passed`; frontend `68 passed`; frontend production build passed. Syntax checks passed. MongoDB-backed persistence was not claimed as verified: no MongoDB server is available and `npm install`/lockfile resolution for Mongoose was blocked by DNS access to `registry.npmjs.org`. The package manifest declares Mongoose for owner-side installation, but the lockfile still requires regeneration.
+
+Remaining Phase 7 work: install Mongoose and regenerate the lockfile, run against an isolated local MongoDB test database, wire repository operations to MongoDB models, add full HTTP route integration tests, add PDFKit report streaming, and configure a real email delivery provider before enabling verification/reset flows. No commit, push, merge or deployment was performed.
+
+## 24. Data authentication and forecasting validation sprint
+
+Audit result: inherited RBI HPI and automobile WPI snapshots remain unverified. Their manifest hashes validate local file integrity only; original retrieval dates, complete source extracts, exact source identifiers and reproducible quarter transformations are missing. The inherited series end in 2024-Q4 and are stale relative to this sprint. The aggregate housing index is not an individual apartment valuation, and automobile WPI is not a retail/on-road price index.
+
+Implemented `ml-service/scripts/import_official_housing.py` for owner-downloaded CSV extracts with required `period,index` columns, explicit RBI fiscal-to-calendar mapping, source preservation, SHA-256 and `pending_reconciliation` output. No official source file was acquired in the restricted environment, so no data was marked verified. Exact workflow and source pages are documented in `docs/HOUSING_RELEASE_READINESS.md`.
+
+Implemented server-side release controls. Outside test mode, public data-driven forecasts require verified housing provenance and automobile forecasts are disabled by default. User-defined appreciation planning remains available. AI, Monte Carlo, persistence and experimental forecasting default off unless explicitly enabled.
+
+Tests: Python `39 passed` with one existing Starlette/httpx warning; targeted backend auth/finance tests `18 passed`; frontend `68 passed`; frontend production build passed. Full socket-based backend verification remains environment-dependent and is not claimed here. Official-data and MongoDB authentication remain unresolved blockers.
+
+## 25. Housing product refinement and independent financial verification
+
+The visible planner is now housing-first: Home Planner, Affordability, Rent vs Buy, Loan Analysis and Methodology are the primary navigation. Optional property appreciation assumptions are explicit, negative appreciation down to -10% is validated, and AI/account/Risk Simulator surfaces remain hidden unless their Vite feature flags are explicitly enabled. Existing implementations remain in the repository.
+
+Results language now emphasizes assumption-based low/base/high ranges and avoids implying authenticated property forecasts. The user-facing form groups the workflow around property goal, financial situation, future cost/affordability and roadmap inputs.
+
+Independent reference verification added `ml-service/tests/test_financial_verification.py` and `docs/FINANCIAL_VERIFICATION_REPORT.md`. It found and corrected one inconsistency: additional monthly savings now uses the annuity factor when investment returns are assumed. Python verification finished with `39 passed`; frontend `70 passed`; frontend production build passed. The official-data, MongoDB and socket-bound verification blockers remain unchanged.
+
+## 26. Security, reliability and production readiness sprint
+
+Security audit completed in `docs/SECURITY_AUDIT.md`. Direct Express routes now enforce disabled-feature flags for automobile planning, AI, Monte Carlo and account persistence. Public production mode requires verified forecast data. Session rotation/revocation, CSRF origin checks, request IDs, NoSQL operator-key rejection and privacy-safe logging controls were added.
+
+Verification: targeted backend security/auth/finance/integration tests `24 passed`; Python `39 passed` with one existing warning; frontend `70 passed`; frontend production build passed; syntax and diff checks passed. npm audit was attempted for both JavaScript services but blocked by registry DNS. `pip_audit` is unavailable, Docker is not installed, and browser automation was unavailable. These were not reported as passed.
+
+With production release flags set, direct FastAPI checks returned the expected restrictions: automobile forecast `403`, unverified housing forecast `503`, AI chat `403`, and Monte Carlo `403`. The complete backend test command reported 46 tests with 27 passed, 4 socket-binding failures and 15 cancellations; the cancellations are a consequence of sandbox `listen EPERM`, not passing results.
+
+Release blockers: official housing data remains unauthenticated; MongoDB/Mongoose persistence remains unverified and disabled; GitHub CI has been prepared but not executed; socket-based live tests require an unrestricted macOS/CI environment; browser responsive/accessibility verification requires manual execution. No critical defect was identified in the reviewed anonymous housing scope, but this is not a penetration test or legal compliance certification.

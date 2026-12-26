@@ -29,9 +29,13 @@ export async function calculatePlanData(inputs, forecastingClient = { fetchInfla
     inputs.customInflationRate !== undefined && inputs.customInflationRate !== null && inputs.customInflationRate !== ''
       ? Number(inputs.customInflationRate)
       : undefined;
+  const hasUserDefinedAppreciation = effectiveInflationRate !== undefined;
+  const requireVerifiedForecast = process.env.PUBLIC_REQUIRE_VERIFIED_HOUSING_DATA === undefined
+    ? process.env.NODE_ENV === 'production'
+    : String(process.env.PUBLIC_REQUIRE_VERIFIED_HOUSING_DATA).toLowerCase() === 'true';
   let pythonForecastingMetadata;
 
-  if (forecastResponse.isAvailable && forecastResponse.data) {
+  if (forecastResponse.isAvailable && forecastResponse.data && (!requireVerifiedForecast || hasUserDefinedAppreciation || forecastResponse.data.is_verified_official === true)) {
     const mlData = forecastResponse.data;
     if (effectiveInflationRate === undefined) {
       effectiveInflationRate = mlData.forecast.projected_annual_inflation_rate;
@@ -81,7 +85,7 @@ export async function calculatePlanData(inputs, forecastingClient = { fetchInfla
       isVerifiedOfficial: false,
       isRealDataBacked: false,
       forecastingModel: 'Deterministic Compounding Baseline (Fallback)',
-      message: `Python ML forecasting engine is offline (${forecastResponse.error || 'service unreachable'}). Authoritative deterministic CAGR fallback model is actively utilized.`,
+      message: hasUserDefinedAppreciation ? 'User-defined appreciation assumption is active; unverified historical data was not used.' : `Python ML forecasting engine is unavailable or unverified (${forecastResponse.error || 'source not verified'}). Deterministic user-defined/baseline planning fallback is active.`,
       assumedInflationRate: assetType.toLowerCase() === 'car' ? 5.0 : 6.5,
     };
   }

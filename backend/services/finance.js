@@ -24,6 +24,16 @@ import {
   normalizePercentage,
   validateFinanceInputs,
 } from '../utils/validation.js';
+import {
+  downPayment as sharedDownPayment,
+  emi as sharedEmi,
+  futureValue as sharedFutureValue,
+  loanPrincipal as sharedLoanPrincipal,
+  monthlySip as sharedMonthlySip,
+  projectedSalary as sharedProjectedSalary,
+  requiredIncome as sharedRequiredIncome,
+  RATE_UNITS,
+} from '../../packages/financial-engine/src/index.js';
 
 export {
   RECOMMENDED_FOIR_LIMIT,
@@ -130,25 +140,7 @@ INFLATION_SCENARIOS.car = INFLATION_SCENARIOS.Car;
  * Future Cost = Today's Cost * (1 + annualInflationRate)^years
  */
 export function calculateFutureCost(todaysCost, annualInflationRate, years) {
-  const pv = Number(todaysCost);
-  const n = Number(years);
-
-  if (isNaN(pv) || pv <= 0 || isNaN(n) || n < 0) {
-    return 0;
-  }
-
-  if (n === 0) {
-    return pv;
-  }
-
-  const rate = normalizeRate(annualInflationRate);
-
-  if (rate === 0) {
-    return pv;
-  }
-
-  const fv = pv * Math.pow(1 + rate, n);
-  return isFinite(fv) && fv >= 0 ? fv : 0;
+  return sharedFutureValue(todaysCost, annualInflationRate, years, { rateUnit: RATE_UNITS.AUTO });
 }
 
 export const calculateFutureValue = calculateFutureCost;
@@ -158,12 +150,7 @@ export const calculateFutureValue = calculateFutureCost;
  * Down Payment = Future Cost * Down Payment Percentage
  */
 export function calculateDownPayment(futureCost, downPaymentPercentage) {
-  const fv = Number(futureCost);
-  if (isNaN(fv) || fv <= 0) return 0;
-
-  const pct = normalizePercentage(downPaymentPercentage);
-  const dp = fv * pct;
-  return isFinite(dp) && dp >= 0 ? dp : 0;
+  return sharedDownPayment(futureCost, downPaymentPercentage, { percentageUnit: RATE_UNITS.AUTO });
 }
 
 /**
@@ -171,14 +158,7 @@ export function calculateDownPayment(futureCost, downPaymentPercentage) {
  * Loan Principal = Future Cost - Down Payment
  */
 export function calculateLoanPrincipal(futureCost, downPayment) {
-  const fv = Number(futureCost);
-  const dp = Number(downPayment);
-
-  if (isNaN(fv) || fv <= 0) return 0;
-  const safeDp = isNaN(dp) || dp < 0 ? 0 : dp;
-
-  const principal = fv - safeDp;
-  return Math.max(0, isFinite(principal) ? principal : 0);
+  return sharedLoanPrincipal(futureCost, downPayment);
 }
 
 /**
@@ -186,36 +166,10 @@ export function calculateLoanPrincipal(futureCost, downPayment) {
  * Handles zero interest and zero duration safely.
  */
 export function calculateEMI(principal, annualInterestRate, tenureYears, options = {}) {
-  const p = Number(principal);
-  if (isNaN(p) || p <= 0) return 0;
-
-  const totalMonths = options.tenureMonths !== undefined
-    ? Number(options.tenureMonths)
-    : Number(tenureYears) * 12;
-
-  // Zero duration safety
-  if (isNaN(totalMonths) || totalMonths <= 0) {
-    return 0;
-  }
-
-  const rate = normalizeRate(annualInterestRate);
-
-  if (isNaN(rate) || rate < 0) {
-    return 0;
-  }
-
-  const monthlyRate = rate / 12;
-
-  // Zero interest safety: linear principal division
-  if (monthlyRate === 0) {
-    const linearEmi = p / totalMonths;
-    return isFinite(linearEmi) ? linearEmi : 0;
-  }
-
-  const factor = Math.pow(1 + monthlyRate, totalMonths);
-  const emi = (p * monthlyRate * factor) / (factor - 1);
-
-  return isFinite(emi) && emi > 0 ? emi : 0;
+  return sharedEmi(principal, annualInterestRate, tenureYears, {
+    rateUnit: RATE_UNITS.AUTO,
+    tenureMonths: options.tenureMonths,
+  });
 }
 
 /**
@@ -223,14 +177,7 @@ export function calculateEMI(principal, annualInterestRate, tenureYears, options
  * Required Income = EMI / 0.40
  */
 export function calculateRequiredIncome(emi, foir = RECOMMENDED_FOIR_LIMIT) {
-  const monthlyEmi = Number(emi);
-  if (isNaN(monthlyEmi) || monthlyEmi <= 0) return 0;
-
-  const foirFraction = normalizePercentage(foir);
-  if (foirFraction <= 0) return 0;
-
-  const required = monthlyEmi / foirFraction;
-  return isFinite(required) && required > 0 ? required : 0;
+  return sharedRequiredIncome(emi, foir, { foirUnit: RATE_UNITS.AUTO });
 }
 
 export const calculateRecommendedIncome = calculateRequiredIncome;
@@ -245,37 +192,10 @@ export function calculateMonthlySIP(
   assumedAnnualReturn = DEFAULT_ASSUMED_SIP_ANNUAL_RETURN,
   options = {}
 ) {
-  const corpus = Number(targetCorpus);
-  const nYears = Number(years);
-
-  if (isNaN(corpus) || corpus <= 0) return 0;
-
-  // Zero duration safety
-  if (isNaN(nYears) || nYears <= 0) {
-    return 0;
-  }
-
-  const totalMonths = nYears * 12;
-  const returnRate = normalizeRate(assumedAnnualReturn);
-
-  // Zero returns safety: linear monthly savings
-  if (returnRate === 0) {
-    const linearMonthly = corpus / totalMonths;
-    return isFinite(linearMonthly) ? linearMonthly : 0;
-  }
-
-  const monthlyRate = returnRate / 12;
-  const timing = options.timing || 'beginning';
-
-  const compoundFactor = Math.pow(1 + monthlyRate, totalMonths);
-  const ordinaryMultiplier = (compoundFactor - 1) / monthlyRate;
-  const compoundMultiplier = timing === 'beginning'
-    ? ordinaryMultiplier * (1 + monthlyRate)
-    : ordinaryMultiplier;
-
-  const monthlySIP = corpus / compoundMultiplier;
-
-  return isFinite(monthlySIP) && monthlySIP > 0 ? monthlySIP : (corpus / totalMonths);
+  return sharedMonthlySip(targetCorpus, years, assumedAnnualReturn, {
+    rateUnit: RATE_UNITS.AUTO,
+    timing: options.timing || 'beginning',
+  });
 }
 
 // ============================================================================
@@ -362,27 +282,9 @@ export function calculateProjectedSalary(
   years = 0,
   options = {}
 ) {
-  const income = Number(currentMonthlyIncome);
-  const n = Number(years);
-
-  if (!Number.isFinite(income) || income <= 0 || !Number.isFinite(n) || n < 0) {
-    return 0;
-  }
-
-  if (n === 0) {
-    return income;
-  }
-
-  const rawRate = Number(annualGrowthRate);
-  if (!Number.isFinite(rawRate) || rawRate <= 0) {
-    return income;
-  }
-
-  const rate = options.isPercentage ? rawRate / 100 : normalizeRate(rawRate);
-  if (rate <= 0) return income;
-
-  const projected = income * Math.pow(1 + rate, n);
-  return Number.isFinite(projected) && projected >= 0 ? projected : 0;
+  return sharedProjectedSalary(currentMonthlyIncome, annualGrowthRate, years, {
+    growthUnit: options.isPercentage ? RATE_UNITS.PERCENT : RATE_UNITS.AUTO,
+  });
 }
 
 export function computePlanResults({

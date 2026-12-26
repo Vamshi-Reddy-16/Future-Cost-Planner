@@ -2,6 +2,14 @@ import express from 'express';
 import cors from 'cors';
 import healthRouter from './routes/health.js';
 import planRouter from './routes/plan.js';
+import financialIntelligenceRouter from './routes/financial-intelligence.js';
+import authRouter from './routes/auth.js';
+import workspaceRouter from './routes/workspace.js';
+import reportsRouter from './routes/reports.js';
+import { connectDatabase, databaseStatus } from './db/connection.js';
+import crypto from 'node:crypto';
+import { rateLimit } from './middleware/rate-limit.js';
+import { prometheusMetrics, recordRequest } from './services/metrics.js';
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -13,6 +21,24 @@ app.disable('x-powered-by');
 
 // JSON body parsing with reasonable size limit
 app.use(express.json({ limit: '100kb' }));
+app.use('/api', rateLimit({ windowMs: 60_000, max: Number(process.env.API_RATE_LIMIT_PER_MINUTE || 300) }));
+
+app.use((req, res, next) => {
+  const requestId = crypto.randomUUID();
+  req.requestId = requestId;
+  res.setHeader('X-Request-ID', requestId);
+  next();
+});
+
+app.use((req, res, next) => {
+  if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) || !req.headers.cookie) return next();
+  const origin = req.headers.origin;
+  const configured = (process.env.CORS_ORIGIN || 'http://localhost:5173').split(',').map((item) => item.trim());
+  let sameHost = false;
+  try { sameHost = origin ? new URL(origin).host === req.headers.host : false; } catch { sameHost = false; }
+  if (origin && !sameHost && !configured.includes(origin)) return res.status(403).json({ success: false, message: 'Cross-site state-changing request rejected.' });
+  next();
+});
 
 // Low-risk security headers for the JSON API. The frontend owns its own CSP.
 app.use((req, res, next) => {
@@ -37,9 +63,9 @@ app.use(
       }
       return callback(new Error('Cross-Origin Request Blocked by CORS policy'));
     },
-    methods: ['GET', 'POST', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Accept'],
-    credentials: false,
+    credentials: true,
   })
 );
 
@@ -49,9 +75,10 @@ app.use((req, res, next) => {
   res.on('finish', () => {
     const duration = Date.now() - start;
     // Log only method, sanitized path, status, and duration — NEVER request body or income details
+    const sanitizedUrl = req.originalUrl.split('?')[0];
+    recordRequest(req.method, sanitizedUrl, res.statusCode, duration);
     if (process.env.NODE_ENV !== 'test') {
-      const sanitizedUrl = req.originalUrl.split('?')[0];
-      console.log(`[API] ${req.method} ${sanitizedUrl} ${res.statusCode} - ${duration}ms`);
+      console.log(JSON.stringify({ timestamp: new Date().toISOString(), level: 'info', requestId: req.requestId, method: req.method, path: sanitizedUrl, status: res.statusCode, durationMs: duration }));
     }
   });
   next();
@@ -64,6 +91,12 @@ app.use((req, res, next) => {
 // Mount API routes under /api
 app.use('/api', healthRouter);
 app.use('/api', planRouter);
+app.use('/api', financialIntelligenceRouter);
+app.use('/api', authRouter);
+app.use('/api', workspaceRouter);
+app.use('/api', reportsRouter);
+app.get('/api/persistence/health', (req, res) => res.json({ success: true, data: databaseStatus() }));
+app.get('/metrics', (req, res) => { res.type('text/plain').send(prometheusMetrics()); });
 
 // 404 handler for unrecognized routes
 app.use((req, res) => {
@@ -108,6 +141,7 @@ let server = null;
 
 // Only start listening if not running in test mode
 if (process.env.NODE_ENV !== 'test') {
+  connectDatabase().then((state) => { if (state.status === 'unavailable') console.warn('[Future Cost Planner] MongoDB unavailable; anonymous mode remains active.'); });
   server = app.listen(PORT, () => {
     console.log(`[Future Cost Planner Backend] Listening on port ${PORT} (http://localhost:${PORT})`);
   });

@@ -10,6 +10,8 @@
 
 ---
 
+The intended public beta is an anonymous, housing-focused planner. User-defined appreciation scenarios remain available; unverified historical forecasts, automobile planning, AI, Monte Carlo and account persistence are disabled by default through server-side feature flags. See `docs/SECURITY_AUDIT.md`, `docs/PRODUCTION_READINESS.md` and `docs/PRIVACY_AND_SECURITY.md`.
+
 An India-focused financial planning web application engineered to estimate the future cost of major asset purchases (Residential Flats and Automobiles), taking into account asset-specific compounding, down payment targets, loan EMIs, illustrative affordability references, disciplined monthly savings, and **time-series forecasting** based on claimed RBI and DPIIT/OEA index snapshots whose local observations remain explicitly unverified.
 
 ---
@@ -21,15 +23,61 @@ An India-focused financial planning web application engineered to estimate the f
 > - **RBI House Price Index Snapshot:** `ml-service/data/rbi_hpi_data.json` — 56 locally stored observations. Claimed source: RBI DBIE HPI, base 2010-11=100. Status: **unverified**; see `ml-service/data/provenance_manifest.json`.
 > - **DPIIT/OEA Automobile WPI Snapshot:** `ml-service/data/auto_wpi_data.json` — 52 locally stored observations. Claimed source: WPI Manufacture of Motor Vehicles, base 2011-12=100. Status: **unverified**; see `ml-service/data/provenance_manifest.json`.
 > - **CPI Governance Notice:** General MoSPI Consumer Price Index is **NOT** used as a direct house price or car price index. The General CPI Housing sub-index captures only tenant rental equivalence — not capital asset acquisition prices. RBI HPI and DPIIT/OEA WPI are the intended official instruments, while the local snapshots in this repository remain explicitly unverified until observation-level reconciliation is completed.
-> - **Model Selection:** Holt's Linear Trend Smoothing, Historical CAGR, and Historical Average Growth are compared using expanding-window rolling-origin validation. RMSE is primary, with a documented simplicity tie-break. Full series is refitted for projection.
+> - **Model Selection:** Naive, Historical CAGR, Historical Average Growth, Holt and Damped Holt candidates are compared using leakage-safe expanding-window rolling-origin validation across feasible 1-, 4-, 8-, 12- and 20-quarter horizons. RMSE is primary, with a documented simplicity tie-break. Full series is refitted for projection.
 > - **Express Integration (`backend/services/forecasting.js`):** Express queries Python at startup of each request. Configurable via `ML_SERVICE_URL` and `ML_SERVICE_TIMEOUT_MS` environment variables.
 > - **Request-time write isolation:** API requests only read and preprocess in memory. Processed snapshots are written only by the explicit `ml-service/scripts/ingest_data.py --write-processed` command.
-> - **Part 4B Evaluation:** Expanding-window rolling-origin validation compares CAGR, average-growth and Holt models on identical horizons. RMSE is primary, with a documented simplicity tie-break. Raw and constrained planning rates plus empirical uncertainty metadata are exposed.
+> - **Part 4B/V2 Evaluation:** Expanding-window rolling-origin validation compares eligible lightweight models on identical horizons. RMSE is primary, with a documented simplicity tie-break. Raw and constrained planning rates, multi-horizon metrics and empirical uncertainty metadata are exposed.
 > - **Fallback Preservation:** All three services (Python, Express, React) independently degrade gracefully. If Python is offline, Express uses deterministic CAGR. If Express is offline, React uses local JS engine.
 > - **Part 4C:** Strict nested ML response validation, dependency-injected integration tests, deterministic fallback coverage, frontend API hardening, and request-time write isolation are implemented.
 > - **Finalization:** Parts 5A and 5B implementation and local Part 5C deployment preparation are documented in `docs/`. No public deployment has been performed.
 
 ---
+
+## Verified development status
+
+The current local verification baseline is stronger than the public-beta defaults, but this repository is not being declared production-ready. On 2026-12-26:
+
+- `./scripts/test-all.sh` passed: shared engine 4/4, ML 45 passed, backend 51 passed plus Mongo integration 4/4, frontend 72 passed, Vite production build passed, and Playwright visual/journey suites passed 2/2 each.
+- The shared engine retains 1,000 seeded financial scenarios and deterministic random-seed checks.
+- The connected scenario laboratory exercises digital twin planning, rent-vs-buy, loan amortization/prepayment inputs, stress/sensitivity tools, Monte Carlo, and JSON report download. Loan requests map principal and annual rate explicitly.
+- MLflow was executed locally with a SQLite tracking store. Flat and car evaluation runs completed with run IDs `2cfee8214f964c8d93764ba619edc65e` and `3a9ae920b6d0461fa68ec4d98671e783` respectively. This is local experiment evidence, not a hosted registry.
+- `dvc repro --no-run-cache` completed both evaluation stages and produced `ml-service/dvc.lock`. No remote DVC storage is configured.
+- Controlled drift tests pass. Hybrid semantic retrieval is indexed locally with the pinned `all-MiniLM-L6-v2` revision: Recall@1 0.98, Recall@3 1.00, MRR 0.99 and citation accuracy 1.00 across 50 fixed queries. Unrelated questions abstain and missing model/index conditions retain explicit lexical fallback.
+- PDF and CSV report exports are implemented and tested. Anonymous reports are generated locally; saved-analysis exports use an authenticated owner-scoped backend route.
+- A local MLflow server registered forecast artifacts and loaded the selected model for a serving prediction. DVC remains reproducible locally without a configured remote.
+- `npm audit --audit-level=high` is clean for backend and frontend, and `pip-audit -r ml-service/requirements.txt` reports no known vulnerabilities.
+
+Known release blockers remain: official RBI/OEA observations are not observation-level authenticated in this repository; Mongo email delivery requires production SMTP configuration; Docker and real Redis are unavailable on this host; hosted MLflow/DVC/observability infrastructure is not configured; and independent security/accessibility review remains outstanding. See [production readiness](docs/PRODUCTION_READINESS.md), [release checklist](docs/RELEASE_CHECKLIST.md) and [data authentication](docs/DATA_AUTHENTICATION.md).
+
+### Architecture
+
+```mermaid
+flowchart LR
+  UI[React/Vite dashboard] -->|REST + credentials| API[Express API]
+  UI -->|fallback only when API unavailable| JS[Shared JS financial engine]
+  API -->|validated planning requests| ENG[Backend financial engine]
+  API -->|forecast/intelligence calls| ML[FastAPI ML service]
+  API --> DB[(MongoDB / test store)]
+  ML --> DATA[Versioned raw data + provenance]
+  ML --> EVAL[Rolling-origin evaluation]
+  EVAL --> TRACK[Optional MLflow / DVC]
+```
+
+### Quick start
+
+```bash
+# ML service
+cd ml-service && python -m venv venv && ./venv/bin/pip install -r requirements.txt
+./venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000
+
+# API, in a second terminal
+cd backend && npm ci && npm run migrate && npm run dev
+
+# Frontend, in a third terminal
+cd frontend && npm ci && npm run dev
+```
+
+For the complete local verification matrix use `./scripts/test-all.sh`. Optional MLflow/DVC dependencies are listed in `ml-service/requirements-mlops.txt`; configure a SQLite `MLFLOW_TRACKING_URI` for a local tracking run. Do not enable verified forecasting until an authoritative extract has been imported and reconciled according to `docs/OFFICIAL_DATA_INGESTION.md`.
 
 ## 🛠 Tech Stack
 
@@ -54,6 +102,11 @@ An India-focused financial planning web application engineered to estimate the f
 - [Portfolio presentation](docs/PORTFOLIO.md)
 - [Finalization progress](docs/FINALIZATION_PROGRESS.md)
 - [Historical data authentication record](docs/DATA_AUTHENTICATION.md)
+- [Financial methodology](docs/FINANCIAL_METHODOLOGY.md)
+- [Risk simulation methodology](docs/RISK_SIMULATION.md)
+- [Model cards](docs/MODEL_CARDS.md)
+- [Release checklist](docs/RELEASE_CHECKLIST.md)
+- [Security policy](SECURITY.md)
 
 ---
 
@@ -87,7 +140,7 @@ Future-Cost-Planner/
 │   ├── scripts/
 │   │   └── ingest_data.py              # Explicit, non-fabricating snapshot validation/preprocessing CLI
 │   └── tests/
-│       └── test_forecast.py            # 12 pytest tests: health, forecast, historical, fallback, preprocessing
+│       └── test_forecast.py            # Python tests: health, forecast, historical, fallback, validation and preprocessing
 │
 ├── backend/                            # Part 3: Node.js & Express Backend
 │   ├── package.json                    # Express & CORS dependencies, test scripts
@@ -552,3 +605,6 @@ npm run build
 | **Part 5B** | Performance, security and developer-experience hardening | ✅ Implemented locally; dependency audits await network |
 | **Part 5C preparation** | Local deployment configuration | ✅ Docker/Compose prepared; container execution not verified |
 | **Future** | Public deployment, accounts and database | Not started |
+## Housing-first reliability mode
+
+The public-beta configuration is intentionally conservative. Inherited housing and automobile snapshots remain unverified, so public data-driven forecasts are blocked until official housing observations are reconciled. Anonymous user-defined appreciation planning remains available. Server flags can explicitly enable automobile planning, AI, Monte Carlo, account persistence and experimental forecasting; see `docs/HOUSING_RELEASE_READINESS.md`.

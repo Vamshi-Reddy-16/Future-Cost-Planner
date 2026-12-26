@@ -10,10 +10,72 @@ Time-series preprocessing service:
 import json
 import math
 import os
+from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 
 QUARTER_START_MONTH = {1: "01", 2: "04", 3: "07", 4: "10"}
+
+
+def freshness_report(records: List[Dict[str, Any]], max_age_days: int = 730, now: Optional[date] = None) -> Dict[str, Any]:
+    """Reports freshness from the latest observed period without changing data."""
+    latest = (records or [])[-1].get("date") if records else None
+    if not latest:
+        return {"status": "unknown", "latest_observation_date": None, "age_days": None, "max_age_days": max_age_days}
+    try:
+        latest_date = datetime.fromisoformat(str(latest)).date()
+    except ValueError:
+        return {"status": "unknown", "latest_observation_date": latest, "age_days": None, "max_age_days": max_age_days}
+    reference = now or datetime.now(timezone.utc).date()
+    age_days = max(0, (reference - latest_date).days)
+    return {
+        "status": "stale" if age_days > max_age_days else "fresh",
+        "latest_observation_date": latest,
+        "age_days": age_days,
+        "max_age_days": max_age_days,
+    }
+
+
+def validate_observations(observations: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Return a non-mutating quality report for a raw quarterly snapshot."""
+    issues: List[Dict[str, Any]] = []
+    seen = set()
+    valid_periods = []
+    for position, raw in enumerate(observations or []):
+        try:
+            raw_quarter = raw.get("quarter")
+            if raw_quarter is not None and int(raw_quarter) not in (1, 2, 3, 4):
+                issues.append({"type": "invalid_schema", "position": position, "reason": "quarter must be 1..4"})
+                continue
+            year, quarter, period, _ = normalize_period_date(raw)
+            key = (year, quarter)
+            if key in seen:
+                issues.append({"type": "duplicate_period", "position": position, "period": period})
+            seen.add(key)
+            valid_periods.append(key)
+            value = float(raw.get("index"))
+            if not math.isfinite(value) or value <= 0:
+                issues.append({"type": "invalid_index", "position": position, "period": period})
+        except (TypeError, ValueError, KeyError):
+            issues.append({"type": "invalid_schema", "position": position})
+    ordered = sorted(set(valid_periods))
+    gaps = []
+    for previous, current in zip(ordered, ordered[1:]):
+        previous_number = previous[0] * 4 + previous[1]
+        current_number = current[0] * 4 + current[1]
+        if current_number - previous_number > 1:
+            gaps.extend(range(previous_number + 1, current_number))
+    return {
+        "input_observations": len(observations or []),
+        "valid_periods": len(valid_periods),
+        "duplicate_periods": sum(issue["type"] == "duplicate_period" for issue in issues),
+        "invalid_index_values": sum(issue["type"] == "invalid_index" for issue in issues),
+        "invalid_schema_rows": sum(issue["type"] == "invalid_schema" for issue in issues),
+        "missing_quarters": len(gaps),
+        "frequency": "quarterly",
+        "issues": issues,
+        "is_valid": not issues and not gaps,
+    }
 
 
 def normalize_period_date(obs: Dict[str, Any]) -> Tuple[int, int, str, str]:
@@ -45,6 +107,7 @@ def preprocess_observations(observations: List[Dict[str, Any]], fill_missing: bo
             "missing_values_handled": 0,
             "frequency_consistent": False,
             "date_range": "N/A",
+            "quality_report": validate_observations(observations),
         }
 
     parsed: List[Dict[str, Any]] = []
@@ -131,6 +194,7 @@ def preprocess_observations(observations: List[Dict[str, Any]], fill_missing: bo
         "missing_values_handled": missing_handled,
         "frequency_consistent": frequency_consistent,
         "date_range": date_range,
+        "quality_report": validate_observations(observations),
     }
 
 

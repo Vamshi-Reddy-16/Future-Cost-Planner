@@ -413,5 +413,13 @@ describe('Part 3 - Backend API Server & Financial Calculation Endpoints', () => 
       assert.strictEqual(data.success, false);
       assert.strictEqual(data.error, 'Not Found');
     });
+
+    it('returns 401 for known protected workspace endpoints without a session', async () => {
+      const res = await fetch(`${baseUrl}/api/workspace/goal`);
+      assert.strictEqual(res.status, 401);
+      const data = await res.json();
+      assert.strictEqual(data.success, false);
+      assert.strictEqual(data.message, 'Authentication required.');
+    });
   });
 });

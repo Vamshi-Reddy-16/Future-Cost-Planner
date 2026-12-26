@@ -1,0 +1,41 @@
+{
+  "version": "phase-6-v1",
+  "documents": [
+    {
+      "id": "financial-methodology",
+      "title": "Future Cost Planner financial methodology",
+      "path": "financial_methodology.md",
+      "source_url": "local://docs/FINANCIAL_METHODOLOGY.md",
+      "retrieval_date": "2026-12-14",
+      "source_type": "project-methodology",
+      "verification_status": "project documentation"
+    },
+    {
+      "id": "risk-simulation",
+      "title": "Future Cost Planner risk simulation methodology",
+      "path": "risk_simulation.md",
+      "source_url": "local://docs/RISK_SIMULATION.md",
+      "retrieval_date": "2026-12-14",
+      "source_type": "project-methodology",
+      "verification_status": "project documentation"
+    },
+    {
+      "id": "rbi-hpi",
+      "title": "RBI House Price Index release reference",
+      "path": "rbi_hpi_reference.md",
+      "source_url": "https://www.rbi.org.in/scripts/bs_pressreleasedisplay.aspx/BS_PressReleaseDisplay.aspx?prid=58605",
+      "retrieval_date": "2026-12-14",
+      "source_type": "official-reference",
+      "verification_status": "reference only; inherited observations remain unverified"
+    },
+    {
+      "id": "nhb-residex",
+      "title": "NHB RESIDEX methodology reference",
+      "path": "nhb_residex_reference.md",
+      "source_url": "https://www.nhb.org.in/wp-content/uploads/2023/12/WHITE-PAPER-NHB-RESIDEX-METHODOLOGY.pdf",
+      "retrieval_date": "2026-12-14",
+      "source_type": "official-reference",
+      "verification_status": "reference only; no city series ingested"
+    }
+  ]
+}

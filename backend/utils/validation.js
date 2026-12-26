@@ -105,8 +105,8 @@ export function validateFinanceInputs(inputs = {}) {
 
   if (inputs.customInflationRate !== undefined && inputs.customInflationRate !== null && inputs.customInflationRate !== '') {
     const customRate = Number(inputs.customInflationRate);
-    if (!Number.isFinite(customRate) || customRate < 0 || customRate > 50) {
-      errors.customInflationRate = 'Custom inflation rate must be between 0% and 50% p.a.';
+    if (!Number.isFinite(customRate) || customRate < -10 || customRate > 25) {
+      errors.customInflationRate = 'Property appreciation assumption must be between -10% and 25% p.a.';
     }
   }
 

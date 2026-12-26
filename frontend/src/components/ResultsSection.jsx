@@ -49,8 +49,7 @@ export default function ResultsSection({ results, apiSource = 'backend' }) {
         <div className="banner-text">
           <strong className="banner-title">Illustrative Projections & Planning Engine</strong>
           <span className="banner-description">
-            All forecasts are deterministic mathematical compounding estimates based on historical Indian asset trends ({formatPercent(inflationRate)} p.a.) 
-            and retail banking formulas. They do not constitute certified financial advice or guarantee future asset prices.
+            These are planning estimates using an explicitly labeled appreciation assumption ({formatPercent(inflationRate)} p.a.) and standard financial formulas. They are not authenticated property forecasts, bank approval or guarantees.
           </span>
         </div>
       </div>

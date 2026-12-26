@@ -19,9 +19,9 @@ ml-service/
 ├── models/
 │   └── forecaster.py        # AssetInflationForecaster facade
 ├── services/
-│   ├── data_loader.py       # Official dataset loading & labeled fallback
+│   ├── data_loader.py       # Provenance-aware snapshot loading & labeled fallback
 │   ├── preprocessing.py     # Date normalization, gap handling, QoQ/YoY %
-│   ├── evaluation.py        # Rolling-origin MAE & RMSE evaluation
+│   ├── evaluation.py        # Multi-horizon rolling-origin model evaluation
 │   └── forecasting.py       # Forecast trajectory & uncertainty fan generation
 └── tests/
     └── test_forecast.py     # Pytest endpoint, preprocessing, and model tests
@@ -60,7 +60,7 @@ cd ml-service
 
 The primary evaluator uses expanding-window rolling-origin validation. Every candidate model is evaluated on identical forecast origins and quarterly horizons, with parameters fitted only on observations before each origin. The primary selection metric is RMSE; models within 2% RMSE are treated as comparable and the simpler model wins. The earlier chronological 80/20 result remains available in the API as `evaluation.legacy_holdout` for comparison.
 
-The API reports MAE and RMSE in index points, MAPE as percentage absolute error, and annualized growth-rate error in percentage points. These metrics describe historical validation performance only and do not establish reliable long-term accuracy.
+The API reports MAE, RMSE, MAPE, sMAPE, MASE and bias, plus annualized growth-rate error in percentage points. Feasible 1-, 4-, 8-, 12- and 20-quarter horizons are evaluated with identical expanding origins; unavailable horizons are omitted and their fold counts are never fabricated. These metrics describe historical validation performance only and do not establish reliable long-term accuracy.
 
 The uncertainty range uses empirical validation rate-error RMSE for the validated horizon and a documented square-root-time extension beyond it. It is explicitly not a calibrated confidence or prediction interval. Raw model rates and constrained planning rates are both returned; the existing 3%–12% planning constraint is retained for financial compounding and is disclosed in the response.
 

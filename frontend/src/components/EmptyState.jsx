@@ -2,7 +2,7 @@ import React from 'react';
 import { AlertCircle, RotateCcw, Building2, Car } from 'lucide-react';
 import { ASSET_TYPES } from '../utils/constants';
 
-export default function EmptyState({ message, onReset, onLoadSample }) {
+export default function EmptyState({ message, onReset, onLoadSample, showAutomobile = false }) {
   return (
     <div className="empty-state-card">
       <div className="empty-state-icon-box">
@@ -15,14 +15,14 @@ export default function EmptyState({ message, onReset, onLoadSample }) {
       </p>
 
       <div className="empty-state-actions">
-        <button
+        {showAutomobile && <button
           type="button"
           className="btn-outline"
           onClick={() => onLoadSample(ASSET_TYPES.FLAT)}
         >
           <Building2 size={16} />
           <span>Load 2-BHK Flat Sample</span>
-        </button>
+        </button>}
 
         <button
           type="button"

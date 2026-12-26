@@ -89,6 +89,10 @@ def load_asset_series(asset: str, data_dir: str) -> Tuple[List[Dict[str, Any]], 
                 observations = content.get("observations", [])
                 if observations:
                     metadata = dict(content)
+                    catalog = load_sources_metadata(data_dir).get("sources", {})
+                    catalog_key = "residential_real_estate" if normalized == "flat" else "automobiles"
+                    metadata["catalog_metadata"] = catalog.get(catalog_key, {})
+                    metadata.setdefault("coverage", metadata["catalog_metadata"].get("coverage"))
                     metadata["provenance"] = get_dataset_provenance(normalized, data_dir, candidate)
                     return observations, metadata, bool(content.get("is_sample_mode", False))
             except Exception:
