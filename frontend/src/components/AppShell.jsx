@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   BarChart3,
   Activity,
@@ -48,6 +48,17 @@ function ThemeToggle({ preference, onChange }) {
 export default function AppShell({ children, apiStatus, apiSource, isCalculating, activeSection = 'overview', onNavigate }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileMenuRef = useRef(null);
+  const mobileCloseRef = useRef(null);
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    mobileCloseRef.current?.focus();
+    const close = event => {
+      if (event.key === 'Escape') { setMobileOpen(false); mobileMenuRef.current?.focus(); }
+    };
+    document.addEventListener('keydown', close);
+    return () => document.removeEventListener('keydown', close);
+  }, [mobileOpen]);
   const [themePreference, setThemePreference] = useState(getStoredTheme);
 
   useEffect(() => {
@@ -72,11 +83,11 @@ export default function AppShell({ children, apiStatus, apiSource, isCalculating
 
   return (
     <div className={`v2-app-shell ${collapsed ? 'sidebar-collapsed' : ''}`}>
-      <aside className={`v2-sidebar ${mobileOpen ? 'mobile-open' : ''}`} aria-label="Primary navigation">
+      <aside id="primary-sidebar" className={`v2-sidebar ${mobileOpen ? 'mobile-open' : ''}`} aria-label="Primary navigation">
         <div className="brand-lockup">
           <div className="brand-mark"><CarFront size={19} /></div>
           {!collapsed && <div><strong>Future Cost</strong><span>Planner</span></div>}
-          <button type="button" className="mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X size={18} /></button>
+          <button type="button" className="mobile-close" ref={mobileCloseRef} onClick={() => { setMobileOpen(false); mobileMenuRef.current?.focus(); }} aria-label="Close navigation"><X size={18} /></button>
         </div>
         <div className="workspace-label">Workspace</div>
         <nav className="v2-nav">
@@ -99,11 +110,11 @@ export default function AppShell({ children, apiStatus, apiSource, isCalculating
       <div className="v2-page">
         <header className="v2-topbar">
           <div className="topbar-left">
-            <button type="button" className="mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={20} /></button>
+            <button type="button" className="mobile-menu" ref={mobileMenuRef} aria-expanded={mobileOpen} aria-controls="primary-sidebar" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={20} /></button>
             <div className="breadcrumb"><span>Planning workspace</span><strong>/ {NAV_ITEMS.find((item) => item.id === activeSection)?.label}</strong></div>
           </div>
           <div className="topbar-actions">
-            <div className={`engine-status ${apiStatus === 'connected' ? 'online' : 'offline'}`}><span className="status-dot" />{isCalculating ? 'Updating plan' : apiSource === 'backend' && apiStatus === 'connected' ? 'Live engine' : 'Offline-ready'}</div>
+            <div className={`engine-status ${apiStatus === 'connected' ? 'online' : 'offline'}`}><span className="status-dot" />{isCalculating ? 'Updating plan' : apiStatus === 'blocked' ? 'Request unavailable' : apiSource === 'backend' && apiStatus === 'connected' ? 'Live engine' : 'Offline-ready'}</div>
             <ThemeToggle preference={themePreference} onChange={handleThemeChange} />
           </div>
         </header>
