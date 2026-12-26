@@ -68,3 +68,21 @@ describe('Part 4C frontend API and fallback behavior', () => {
     assert.deepEqual(result.data, backendData);
   });
 });
+
+
+describe('Explicit policy denial and local rate provenance', () => {
+  for (const status of [401, 403, 429]) {
+    it(`does not return a successful local plan for HTTP ${status}`, async () => {
+      globalThis.fetch = async () => new Response('Access denied', { status });
+      const result = await calculatePlan(validInput);
+      assert.equal(result.success, false);
+      assert.equal(result.source, 'backend');
+    });
+  }
+  it('labels a user-specified rate on disconnected local calculation', async () => {
+    globalThis.fetch = async () => { throw new Error('offline'); };
+    const result = await calculatePlan({ ...validInput, customInflationRate: 4.5 });
+    assert.equal(result.data.plan.appreciationRateSource, 'user_defined');
+    assert.equal(result.data.plan.inflationRate, 4.5);
+  });
+});

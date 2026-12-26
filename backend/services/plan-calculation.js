@@ -34,11 +34,13 @@ export async function calculatePlanData(inputs, forecastingClient = { fetchInfla
     ? process.env.NODE_ENV === 'production'
     : String(process.env.PUBLIC_REQUIRE_VERIFIED_HOUSING_DATA).toLowerCase() === 'true';
   let pythonForecastingMetadata;
+  let appreciationRateSource = hasUserDefinedAppreciation ? 'user_defined' : 'deterministic_fallback';
 
   if (forecastResponse.isAvailable && forecastResponse.data && (!requireVerifiedForecast || hasUserDefinedAppreciation || forecastResponse.data.is_verified_official === true)) {
     const mlData = forecastResponse.data;
     if (effectiveInflationRate === undefined) {
       effectiveInflationRate = mlData.forecast.projected_annual_inflation_rate;
+      appreciationRateSource = mlData.data_source?.is_sample_mode ? 'sample_model' : mlData.is_verified_official ? 'source_reconciled_model' : 'unverified_model';
     }
 
     const isSampleMode = Boolean(mlData.data_source?.is_sample_mode);
@@ -101,7 +103,8 @@ export async function calculatePlanData(inputs, forecastingClient = { fetchInfla
     customInflationRate: effectiveInflationRate,
     salaryGrowthRate,
   });
-  plan.pythonForecasting = pythonForecastingMetadata;
+  plan.pythonForecasting = { ...pythonForecastingMetadata, modelRateApplied: appreciationRateSource.endsWith('_model') };
+  plan.appreciationRateSource = appreciationRateSource;
 
   const scenarios = calculateScenarios({ assetType, todayPrice, years, downPaymentPercent, interestRate, tenureYears });
   const chartData = generateGrowthTrajectory({

@@ -1,6 +1,6 @@
 # Future Cost Planner 2.0 Implementation Status
 
-This document tracks the 2.0 upgrade on the existing `v2-development` branch. It is intentionally evidence-based: a phase is only marked complete when implementation and verification both exist.
+This document tracks the 2.0 upgrade from `v2-development` through merged and published RC3. It is intentionally evidence-based: a phase is only marked complete when implementation and verification both exist.
 
 ## Phase 0 — Preservation and baseline
 
@@ -30,27 +30,27 @@ Planned evidence:
 
 ## Phase 2 — Authentic data pipeline
 
-Status: **Partially implemented; authoritative extract access remains blocked**
+Status: **Source-workbook reconciliation complete for current snapshots; automated direct retrieval and publisher-side checksums unavailable**
 
 The active RBI 2022–23-base housing series (18 quarters) and DPIIT/OEA 2011–12-base WPI series (56 complete quarters) were reconciled to the maintainer-supplied agency workbooks on 2026-12-26. The earlier mismatching series are superseded; publisher-side checksums are unavailable. Forecasts are illustrative and provisional source observations may be revised.
 
-Added deterministic data freshness reporting based on latest observation date. Current snapshots are reported stale/unknown as appropriate; no authenticity claim was added.
+Added deterministic data freshness reporting based on latest observation date. Freshness reporting is independent of source verification.
 
-On 2026-12-26, the official RBI release was rechecked. RBI now documents a 2022-23-base HPI covering 18 cities through Q4:2025-26 and directs users to the DBIE portal for time series. The portal is reachable, and its session endpoint returns a token, but the data-query endpoint rejects a direct request with `Current session is unauthorized` because the portal performs an additional encrypted RSA/AES handshake. The repository therefore still lacks a reproducible official extract and observation-level reconciliation; verified forecasting remains correctly disabled. The OEA download page also did not return an accessible extract during this run.
+On 2026-12-26, the official RBI release was rechecked. RBI now documents a 2022-23-base HPI covering 18 cities through Q4:2025-26 and directs users to the DBIE portal for time series. The portal is reachable, and its session endpoint returns a token, but the data-query endpoint rejects a direct request with `Current session is unauthorized` because the portal performs an additional encrypted RSA/AES handshake. That direct-download attempt failed, but the maintainer subsequently supplied both original workbooks. Reconciliation and model activation were verified in PR #3.
 
 Added `fetch_official_source.py`, `reconcile_series.py`, and `docs/OFFICIAL_DATA_INGESTION.md`. The importer keeps each HPI base-year series separate and never changes verification status automatically. Candidate imports remain `pending_reconciliation`.
 
 ## Phase 3 — Advanced ML forecasting
 
-Status: **Partially implemented; verified-data activation remains blocked**
+Status: **Source-reconciled baseline forecasting active; advanced models subject to evidence**
 
-Existing leakage-safe evaluation and provenance controls are retained. `evaluate_models.py` now produces reproducible reports and can record metrics to MLflow when explicitly configured. ARIMA/SARIMA and Ridge will only be added if the available verified data supports meaningful validation.
+Existing leakage-safe evaluation and provenance controls are retained. `evaluate_models.py` now produces reproducible reports and can record metrics to MLflow when explicitly configured. Current selected models are CAGR for both assets; see MODEL_CARDS.md. Housing has two four-quarter folds and the automobile series has seven. ARIMA/SARIMA and Ridge will only be added if the available data supports meaningful validation.
 
 ## Phase 4 — Database and authentication
 
 Status: **Complete for Mongo-backed account and session scope; email delivery requires configured SMTP**
 
-Mongoose 9.13.6 is now included with a clean npm audit. Mongo-backed User, Session, FinancialProfile, Goal, SavedAnalysis, Contribution, and Conversation models are defined with ownership indexes and TTL session expiry. Account/workspace routes select Mongo persistence when the database is connected; test mode retains the existing isolated in-memory store. `npm run migrate` creates declared indexes. Email verification, password recovery delivery, Mongo integration tests, and restart verification remain outstanding, so this phase is not complete.
+Mongoose 9.13.6 is now included with a clean npm audit. Mongo-backed User, Session, FinancialProfile, Goal, SavedAnalysis, Contribution, and Conversation models are defined with ownership indexes and TTL session expiry. Account/workspace routes select Mongo persistence when the database is connected; test mode retains the existing isolated in-memory store. `npm run migrate` creates declared indexes. Production SMTP delivery remains unverified; local token journeys, integration and restart persistence are verified.
 
 The isolated real-Mongo suite now passes 4/4: registration plus verification, authentication after server restart, saved-plan ownership isolation, single-use password recovery, session expiry, and TTL index verification. Local test email transport is implemented; production SMTP is configurable through environment variables. Paid cloud resources were not used.
 
@@ -60,7 +60,7 @@ Status: **Partially implemented; optional tracking dependencies remain environme
 
 Existing deterministic stress, sensitivity, and Monte Carlo code is retained. Release-gated behavior and reproducible seeds require broader API and UI verification.
 
-Current evidence: the connected dashboard exposes ten financial-intelligence operations, including digital twin planning, seeded Monte Carlo, rent-vs-buy, loan amortization with prepayment inputs, stress testing, sensitivity, affordability, goal optimization, buy timing, and salary-target analysis. Playwright exercises rent-vs-buy, the loan schedule, Monte Carlo, and JSON report download against live ML and backend services. The 1,000-scenario shared-engine regression remains green. These features remain assumption-based planning tools, not lender or investment advice.
+Current evidence: the connected dashboard exposes ten financial-intelligence operations, including digital twin planning, seeded Monte Carlo, rent-vs-buy, loan amortization with prepayment inputs, stress testing, sensitivity, affordability, goal optimization, buy timing, and salary-target analysis. Playwright exercises rent-vs-buy, the loan schedule, Monte Carlo, and PDF/CSV report download against live ML and backend services. The 1,000-scenario shared-engine regression remains green. These features remain assumption-based planning tools, not lender or investment advice.
 
 ## Phase 6 — Expanded planning
 
@@ -78,7 +78,7 @@ The existing deterministic tool orchestration, provider abstraction, citations, 
 
 Status: **Partially implemented**
 
-The existing dashboard, themes, responsive layout, charts, loading states, and feature gates are retained. Playwright light/dark desktop/mobile smoke tests pass 2/2, and connected journeys pass 2/2 including rent-vs-buy, loan amortization, Monte Carlo, report download, and tablet overflow checks. PDF export, full account/settings surfaces, and broad automated accessibility assertions remain outstanding.
+The existing dashboard, themes, responsive layout, charts, loading states, and feature gates are retained. Playwright light/dark desktop/mobile smoke tests pass 2/2, and connected journeys pass 2/2 including rent-vs-buy, loan amortization, Monte Carlo, report download, and tablet overflow checks. PDF/CSV export and automated accessibility smoke checks passed. Full account/settings journey coverage and independent accessibility review remain outstanding.
 
 ## Phase 9 — MLOps
 
@@ -94,15 +94,15 @@ Final sprint evidence: a local MLflow tracking server registered a flat forecast
 
 Status: **Partially implemented; core controls improved**
 
-Existing security headers, CORS, request IDs, body limits, CSRF origin checks, feature gates, and privacy-safe logs are retained. Redis-backed distributed rate limiting is now enabled when `REDIS_URL` is configured, with explicit process-local fallback. Structured JSON request logs, Prometheus-style metrics, and guarded Mongo backup/restore scripts were added. Production Redis, backup execution, and external observability verification remain outstanding.
+Existing security headers, CORS, request IDs, body limits, CSRF origin checks, feature gates, and privacy-safe logs are retained. Redis-backed distributed rate limiting is now enabled when `REDIS_URL` is configured, with explicit process-local fallback. Structured JSON request logs, Prometheus-style metrics, and guarded Mongo backup/restore scripts were added. Real Redis integration passed in CI; production backup execution and external observability remain outstanding.
 
 Implemented in this increment: process-local/Redis API rate limiting, CSP on the static frontend, forecast-readiness reporting, structured logging, metrics, and guarded backup/restore procedures.
 
 ## Phase 11 — Complete verification
 
-Status: **Partially complete**
+Status: **RC3 final main CI passed all seven jobs; independent review not claimed**
 
-Automated unit/integration suites pass: shared 4/4, ML 45, backend 51 plus Mongo integration 4/4, frontend 72, production build, and Playwright visual/journey suites 2/2 each. npm audits for backend/frontend report zero vulnerabilities and `pip-audit` reports no known vulnerabilities for `ml-service/requirements.txt`. Docker is not installed on this host, so Compose build/network verification remains outstanding. GitHub Actions includes Mongo integration, Playwright, Python audit, and Docker validation jobs; the Playwright job now creates the ML virtualenv at the repository-level path expected by its web-server configuration.
+Historical automated unit/integration suite evidence: shared 4/4, ML 45, backend 51 plus Mongo integration 4/4, frontend 72, production build, and Playwright visual/journey suites 2/2 each. npm audits for backend/frontend report zero vulnerabilities and `pip-audit` reports no known vulnerabilities for `ml-service/requirements.txt`. Docker was unavailable on the original development host; GitHub-hosted Compose runtime and network verification passed in PR #2 and final RC3 CI. GitHub Actions includes Mongo integration, Playwright, Python audit, and Docker validation jobs; the Playwright job now creates the ML virtualenv at the repository-level path expected by its web-server configuration.
 
 Final sprint additions: valid PDF/CSV generation, authenticated saved-analysis ownership tests, semantic RAG evaluation, retrieval abstention/fallback tests and report content tests.
 
@@ -116,5 +116,5 @@ No billable AWS resources will be provisioned without explicit approval.
 
 Current release posture: **Local demonstration ready; public production release not yet ready.**
 
-The live stack was verified on 2026-12-26: ML health HTTP 200, backend health HTTP 200, frontend served successfully, and plan calculation HTTP 200. The live readiness response explicitly reported `verifiedHousingForecast:false`, `freshness:stale`, and deterministic fallback active.
+The prior fallback-only live stack result was superseded by RC3 source reconciliation and public housing gate regression verification. Final merged RC3 CI: https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/actions/runs/51964833130 (7/7). The published release is `2.0.0-rc.3`; RC4 is unreleased quality hardening.
 
