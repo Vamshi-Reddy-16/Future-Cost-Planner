@@ -3,6 +3,7 @@ set -eu
 
 PROJECT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 
+(cd "$PROJECT_DIR/packages/financial-engine" && node --test)
 (cd "$PROJECT_DIR/ml-service" && ./venv/bin/python -m pytest -q)
 (cd "$PROJECT_DIR/backend" && NODE_ENV=test npm test)
 (cd "$PROJECT_DIR/frontend" && npm test)

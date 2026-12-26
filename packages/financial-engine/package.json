@@ -1,0 +1,7 @@
+{
+  "name": "@future-cost-planner/financial-engine",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.js"
+}
