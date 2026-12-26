@@ -26,6 +26,7 @@ Planned evidence:
 - Explicit percentage/rate unit contracts and currency rounding policy.
 - Regression tests, including at least 1,000 seeded scenarios.
 - Verification: shared package 4/4 tests passed; existing backend 47/47 and frontend 72/72 suites remained green; frontend build passed.
+- Final verification also passed: `scripts/test-all.sh` returned 0, ML 41 passed, backend 47 passed, frontend 72 passed, shared 4 passed, frontend build passed, and Playwright visual smoke tests passed 2/2.
 
 ## Phase 2 — Authentic data pipeline
 
@@ -100,4 +101,6 @@ No billable AWS resources will be provisioned without explicit approval.
 ## Release gate
 
 Current release posture: **Local demonstration ready; public production release not yet ready.**
+
+The live stack was verified on 2026-12-26: ML health HTTP 200, backend health HTTP 200, frontend served successfully, and plan calculation HTTP 200. The live readiness response explicitly reported `verifiedHousingForecast:false`, `freshness:stale`, and deterministic fallback active.
 
