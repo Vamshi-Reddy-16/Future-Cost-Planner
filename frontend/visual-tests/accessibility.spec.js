@@ -19,3 +19,17 @@ test('planner exposes named inputs and keyboard-operable theme controls', async 
   await page.keyboard.press('Tab');
   expect(await page.evaluate(() => document.activeElement !== document.body && document.activeElement.id !== 'todayPrice')).toBe(true);
 });
+
+
+test('mobile navigation is keyboard dismissible and the narrow layout is usable', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  const menu = page.getByRole('button', { name: 'Open navigation' });
+  await expect(menu).toBeVisible();
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
