@@ -49,6 +49,8 @@ frontend/test-results/
 ml-service/data/processed/
 ml-service/reports/
 ml-service/.dvc/tmp/
+ml-service/data/knowledge_index.npz
+ml-service/data/knowledge_index.json
 
 # Local deployment artifacts
 .docker/

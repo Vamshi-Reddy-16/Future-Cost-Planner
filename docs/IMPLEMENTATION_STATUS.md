@@ -72,7 +72,7 @@ Existing rent-vs-buy, loan, stress, sensitivity, and affordability operations ar
 
 Status: **Partially implemented**
 
-The existing deterministic tool orchestration, provider abstraction, citations, and feature gates are retained. Retrieval now attempts a locally installed sentence-transformers model and explicitly falls back to lexical retrieval when unavailable; no request-time model download is performed. Semantic quality still requires a versioned embedding model and evaluation set.
+The existing deterministic tool orchestration, provider abstraction, citations, and feature gates are retained. Retrieval now uses a persistent semantic index plus transparent lexical reranking built from the pinned `sentence-transformers/all-MiniLM-L6-v2` revision, with relevance abstention and explicit lexical fallback. A 50-query evaluation passed with hybrid Recall@1 0.98, Recall@3 1.00, MRR 0.99 and citation accuracy 1.00 on the current four-document corpus.
 
 ## Phase 8 — Premium frontend
 
@@ -86,7 +86,9 @@ Status: **Partially implemented; local execution verified, production tracking n
 
 Added reproducible model-evaluation and PSI drift commands, DVC pipeline metadata, and an optional MLflow recorder that reports `not_configured` unless MLflow and a tracking URI are explicitly installed/configured. No model registry claim is made without a live tracking server.
 
-Local evidence on 2026-12-26: MLflow SQLite evaluation completed for flat (`2cfee8214f964c8d93764ba619edc65e`) and car (`3a9ae920b6d0461fa68ec4d98671e783`); `dvc repro --no-run-cache` executed both stages and generated `ml-service/dvc.lock`; controlled shifted and unchanged-series drift tests passed. Retrieval returned four cited results through the explicit lexical fallback because `all-MiniLM-L6-v2` is not cached locally. A versioned embedding model, hosted registry, remote DVC, and drift scheduling are still required for production MLOps.
+Local evidence on 2026-12-26: MLflow SQLite evaluation completed for flat (`2cfee8214f964c8d93764ba619edc65e`) and car (`3a9ae920b6d0461fa68ec4d98671e783`); `dvc repro --force --no-run-cache` executed both stages and generated `ml-service/dvc.lock`; controlled shifted and unchanged-series drift tests passed. The pinned embedding model and persistent hybrid index are now available locally; lexical fallback remains tested for missing index/model conditions. A hosted registry, remote DVC and drift scheduling are still required for production MLOps.
+
+Final sprint evidence: a local MLflow tracking server registered a flat forecast challenger and selected candidate, assigned model versions and aliases, and loaded the registered candidate for a deterministic serving prediction. Registry artifacts are local verification evidence only; no hosted registry is configured.
 
 ## Phase 10 — Security and production engineering
 
@@ -101,6 +103,8 @@ Implemented in this increment: process-local/Redis API rate limiting, CSP on the
 Status: **Partially complete**
 
 Automated unit/integration suites pass: shared 4/4, ML 45, backend 51 plus Mongo integration 4/4, frontend 72, production build, and Playwright visual/journey suites 2/2 each. npm audits for backend/frontend report zero vulnerabilities and `pip-audit` reports no known vulnerabilities for `ml-service/requirements.txt`. Docker is not installed on this host, so Compose build/network verification remains outstanding. GitHub Actions includes Mongo integration, Playwright, Python audit, and Docker validation jobs; the Playwright job now creates the ML virtualenv at the repository-level path expected by its web-server configuration.
+
+Final sprint additions: valid PDF/CSV generation, authenticated saved-analysis ownership tests, semantic RAG evaluation, retrieval abstention/fallback tests and report content tests.
 
 ## Phase 12 — Cloud deployment preparation
 

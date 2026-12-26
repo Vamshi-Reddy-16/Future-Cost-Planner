@@ -9,8 +9,9 @@ const router = Router();
 const types = new Set(['profile', 'goal', 'analysis', 'conversation', 'contribution']);
 function validateType(type) { return types.has(type); }
 function safeDocument(value) {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-  return Object.keys(value).every((key) => !key.startsWith('$') && !key.includes('.') && (typeof value[key] !== 'object' || value[key] === null || safeDocument(value[key])));
+  if (!value || typeof value !== 'object') return true;
+  if (Array.isArray(value)) return value.every((item) => safeDocument(item));
+  return Object.keys(value).every((key) => !key.startsWith('$') && !key.includes('.') && safeDocument(value[key]));
 }
 // This router is mounted at /api. Scope the guard to workspace routes so an
 // unknown public /api path can reach the application's 404 handler.

@@ -240,6 +240,13 @@ export async function saveWorkspaceResource(type, payload) {
     return response.ok && body?.success ? body : { success: false, error: body?.message || 'Sign in to save this analysis.' };
   } catch { return { success: false, error: 'Account service unavailable.' }; }
 }
+export async function downloadSavedReport(id, format = 'pdf') {
+  try {
+    const response = await fetch(`${BASE_URL}/api/reports/analysis/${encodeURIComponent(id)}?format=${encodeURIComponent(format)}`, { credentials: 'include' });
+    if (!response.ok) return { success: false, error: response.status === 404 ? 'Saved analysis not found.' : 'Report export unavailable.' };
+    return { success: true, blob: await response.blob(), filename: response.headers.get('Content-Disposition')?.match(/filename="?([^";]+)"?/)?.[1] || `future-cost-report.${format}` };
+  } catch { return { success: false, error: 'Report service unavailable.' }; }
+}
 
 export default {
   checkApiHealth,
@@ -252,4 +259,5 @@ export default {
   logoutAccount,
   deleteAccount,
   saveWorkspaceResource,
+  downloadSavedReport,
 };

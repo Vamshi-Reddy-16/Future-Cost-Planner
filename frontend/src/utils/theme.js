@@ -8,7 +8,6 @@ export function getStoredTheme(storage = typeof window !== 'undefined' ? window.
 export function resolveTheme(preference, systemDark = false) {
   return preference === 'system' ? (systemDark ? 'dark' : 'light') : preference;
 }
-
 export function persistTheme(preference, storage = typeof window !== 'undefined' ? window.localStorage : null) {
   if (!THEME_OPTIONS.includes(preference)) return false;
   storage?.setItem?.(THEME_STORAGE_KEY, preference);

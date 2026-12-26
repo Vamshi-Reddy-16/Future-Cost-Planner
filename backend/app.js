@@ -5,6 +5,7 @@ import planRouter from './routes/plan.js';
 import financialIntelligenceRouter from './routes/financial-intelligence.js';
 import authRouter from './routes/auth.js';
 import workspaceRouter from './routes/workspace.js';
+import reportsRouter from './routes/reports.js';
 import { connectDatabase, databaseStatus } from './db/connection.js';
 import crypto from 'node:crypto';
 import { rateLimit } from './middleware/rate-limit.js';
@@ -93,6 +94,7 @@ app.use('/api', planRouter);
 app.use('/api', financialIntelligenceRouter);
 app.use('/api', authRouter);
 app.use('/api', workspaceRouter);
+app.use('/api', reportsRouter);
 app.get('/api/persistence/health', (req, res) => res.json({ success: true, data: databaseStatus() }));
 app.get('/metrics', (req, res) => { res.type('text/plain').send(prometheusMetrics()); });
 

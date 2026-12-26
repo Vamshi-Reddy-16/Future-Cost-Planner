@@ -72,6 +72,25 @@ jobs:
       - run: python -m pip install --upgrade pip pip-audit
       - run: pip-audit -r ml-service/requirements.txt
 
+  mlops:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: ml-service/requirements-mlops.txt
+      - run: python -m pip install --upgrade pip
+      - run: pip install -r requirements.txt -r requirements-mlops.txt
+      - run: dvc repro --no-run-cache
+      - run: python scripts/index_knowledge.py
+      - run: python scripts/evaluate_retrieval.py
+      - run: python -m pytest -q tests/test_drift.py tests/test_retrieval.py
+
   docker:
     runs-on: ubuntu-latest
     steps:

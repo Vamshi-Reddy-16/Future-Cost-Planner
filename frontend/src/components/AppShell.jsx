@@ -112,4 +112,3 @@ export default function AppShell({ children, apiStatus, apiSource, isCalculating
     </div>
   );
 }
-

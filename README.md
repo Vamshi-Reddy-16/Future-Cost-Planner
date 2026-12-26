@@ -32,10 +32,12 @@ The current local verification baseline is stronger than the public-beta default
 - The connected scenario laboratory exercises digital twin planning, rent-vs-buy, loan amortization/prepayment inputs, stress/sensitivity tools, Monte Carlo, and JSON report download. Loan requests map principal and annual rate explicitly.
 - MLflow was executed locally with a SQLite tracking store. Flat and car evaluation runs completed with run IDs `2cfee8214f964c8d93764ba619edc65e` and `3a9ae920b6d0461fa68ec4d98671e783` respectively. This is local experiment evidence, not a hosted registry.
 - `dvc repro --no-run-cache` completed both evaluation stages and produced `ml-service/dvc.lock`. No remote DVC storage is configured.
-- Controlled drift tests pass. Retrieval was exercised and returned `lexical_fallback` with citations because the sentence-transformers package is installed but the embedding model is not cached locally; no semantic-quality claim is made.
+- Controlled drift tests pass. Hybrid semantic retrieval is indexed locally with the pinned `all-MiniLM-L6-v2` revision: Recall@1 0.98, Recall@3 1.00, MRR 0.99 and citation accuracy 1.00 across 50 fixed queries. Unrelated questions abstain and missing model/index conditions retain explicit lexical fallback.
+- PDF and CSV report exports are implemented and tested. Anonymous reports are generated locally; saved-analysis exports use an authenticated owner-scoped backend route.
+- A local MLflow server registered forecast artifacts and loaded the selected model for a serving prediction. DVC remains reproducible locally without a configured remote.
 - `npm audit --audit-level=high` is clean for backend and frontend, and `pip-audit -r ml-service/requirements.txt` reports no known vulnerabilities.
 
-Known release blockers remain: official RBI/OEA observations are not observation-level authenticated in this repository; Mongo email delivery requires production SMTP configuration; Docker is unavailable on the current host; production MLflow/DVC/Redis/observability infrastructure is not configured; and report export is currently JSON rather than a verified PDF renderer. See [production readiness](docs/PRODUCTION_READINESS.md) and [data authentication](docs/DATA_AUTHENTICATION.md).
+Known release blockers remain: official RBI/OEA observations are not observation-level authenticated in this repository; Mongo email delivery requires production SMTP configuration; Docker and real Redis are unavailable on this host; hosted MLflow/DVC/observability infrastructure is not configured; and independent security/accessibility review remains outstanding. See [production readiness](docs/PRODUCTION_READINESS.md), [release checklist](docs/RELEASE_CHECKLIST.md) and [data authentication](docs/DATA_AUTHENTICATION.md).
 
 ### Architecture
 
@@ -92,6 +94,9 @@ For the complete local verification matrix use `./scripts/test-all.sh`. Optional
 - [Historical data authentication record](docs/DATA_AUTHENTICATION.md)
 - [Financial methodology](docs/FINANCIAL_METHODOLOGY.md)
 - [Risk simulation methodology](docs/RISK_SIMULATION.md)
+- [Model cards](docs/MODEL_CARDS.md)
+- [Release checklist](docs/RELEASE_CHECKLIST.md)
+- [Security policy](SECURITY.md)
 
 ---
 

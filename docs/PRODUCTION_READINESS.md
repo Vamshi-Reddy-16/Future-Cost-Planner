@@ -9,10 +9,10 @@ Housing planning and user-defined appreciation scenarios are enabled. Verified-d
 - Anonymous deterministic planner: implemented and regression-tested.
 - Feature gates: implemented in Express and FastAPI.
 - Forecasting: blocked for public data-driven use while inherited data is unverified.
-- Database persistence: architecture present, not verified.
-- CI workflow: prepared, not executed by GitHub in this environment.
+- Database persistence: isolated real-Mongo integration verified; production deployment remains required.
+- CI workflow: configured for Mongo, Playwright, audits and Docker; GitHub-hosted execution remains to be observed.
 - Docker files: present, but full container execution is not verified here.
-- Browser automation: unavailable in this environment; manual checklist remains open.
+- Browser automation: connected Playwright journeys and visual snapshots pass locally; independent accessibility review remains open.
 
 ## Release blockers
 
@@ -20,6 +20,6 @@ Housing planning and user-defined appreciation scenarios are enabled. Verified-d
 |---|---|---|
 | Critical | None identified in reviewed anonymous release scope. | Re-run independent security review before public launch. |
 | High | Official housing observations remain unauthenticated. | Download, hash and reconcile RBI DBIE data. |
-| High | MongoDB adapter is not installed/integration-tested. | Install Mongoose, regenerate lockfile and run isolated DB tests. |
-| Medium | Socket-bound tests are blocked in the sandbox. | Run backend live tests on macOS/CI. |
-| Deferred | Password reset, email verification, PDF reports and persistence. | Implement only after configured providers and DB verification. |
+| High | Docker and real Redis are unavailable on this host. | Run Compose and distributed-rate-limit checks in Docker-capable CI. |
+| High | Hosted MLflow/DVC/observability are not configured. | Provision only after explicit approval and operational review. |
+| Medium | Independent security and accessibility review remains outstanding. | Complete review before stable public launch. |
