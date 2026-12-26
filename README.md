@@ -35,7 +35,9 @@ An India-focused financial planning web application engineered to estimate the f
 
 ## Verified development status
 
-The published [2.0.0-rc.3](https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/releases/tag/2.0.0-rc.3) passed all seven [final main CI jobs](https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/actions/runs/51964833130). RC4 is work in progress and is not yet released. Historical local verification on 2026-12-26:
+See [quality evidence](docs/QUALITY_EVIDENCE.md) for the nested forecast benchmark, HTTP performance protocol, browser screenshots and scope limitations.
+
+The published [2.0.0-rc.3](https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/releases/tag/2.0.0-rc.3) passed all seven [final main CI jobs](https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/actions/runs/51964833130). [RC4](https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/releases/tag/2.0.0-rc.4) is published and passed all seven [post-merge CI jobs](https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/actions/runs/51967596411). Historical local verification on 2026-12-26:
 
 - `./scripts/test-all.sh` passed: shared engine 4/4, ML 45 passed, backend 51 passed plus Mongo integration 4/4, frontend 72 passed, Vite production build passed, and Playwright visual/journey suites passed 2/2 each.
 - The shared engine retains 1,000 seeded financial scenarios and deterministic random-seed checks.
