@@ -30,11 +30,13 @@ Planned evidence:
 
 ## Phase 2 — Authentic data pipeline
 
-Status: **Partially implemented; blocked pending authoritative extracts**
+Status: **Partially implemented; authoritative extract access remains blocked**
 
 The repository's RBI HPI and DPIIT/OEA WPI snapshots remain explicitly unverified. No dataset will be marked verified without observation-level reconciliation against an authoritative extract.
 
 Added deterministic data freshness reporting based on latest observation date. Current snapshots are reported stale/unknown as appropriate; no authenticity claim was added.
+
+On 2026-12-26, the official RBI release was rechecked. RBI now documents a 2022-23-base HPI covering 18 cities through Q4:2025-26 and directs users to the DBIE portal for time series. The portal is reachable, and its session endpoint returns a token, but the data-query endpoint rejects a direct request with `Current session is unauthorized` because the portal performs an additional encrypted RSA/AES handshake. The repository therefore still lacks a reproducible official extract and observation-level reconciliation; verified forecasting remains correctly disabled. The OEA download page also did not return an accessible extract during this run.
 
 ## Phase 3 — Advanced ML forecasting
 
@@ -44,9 +46,9 @@ Existing leakage-safe evaluation and provenance controls are retained. ARIMA/SAR
 
 ## Phase 4 — Database and authentication
 
-Status: **Not complete**
+Status: **Partially implemented; production account workflow still incomplete**
 
-The existing authentication primitives and optional Mongoose architecture are preserved. Persistent MongoDB integration, email verification, password recovery, migrations, and integration tests remain outstanding.
+Mongoose 9.13.6 is now included with a clean npm audit. Mongo-backed User, Session, FinancialProfile, Goal, SavedAnalysis, Contribution, and Conversation models are defined with ownership indexes and TTL session expiry. Account/workspace routes select Mongo persistence when the database is connected; test mode retains the existing isolated in-memory store. `npm run migrate` creates declared indexes. Email verification, password recovery delivery, Mongo integration tests, and restart verification remain outstanding, so this phase is not complete.
 
 ## Phase 5 — Financial digital twin
 
@@ -82,7 +84,7 @@ MLflow, DVC, model registry, and drift monitoring are not yet implemented. No su
 
 Status: **Partially implemented; core controls improved**
 
-Existing security headers, CORS, request IDs, body limits, CSRF origin checks, feature gates, and privacy-safe logs are retained. Distributed rate limiting, observability, backups, and Python vulnerability scanning remain outstanding.
+Existing security headers, CORS, request IDs, body limits, CSRF origin checks, feature gates, and privacy-safe logs are retained. Process-local rate limiting, CSP, forecast readiness, and Mongo-backed session controls are implemented. Distributed rate limiting, observability, backups, and Python vulnerability scanning remain outstanding.
 
 Implemented in this increment: process-local API rate limiting, CSP on the static frontend, forecast-readiness reporting, and zero-result npm audits after upgrading Vite and applying the non-breaking audit fix. Distributed rate limiting, metrics/tracing, and backup automation are still required for production.
 
@@ -90,7 +92,7 @@ Implemented in this increment: process-local API rate limiting, CSP on the stati
 
 Status: **Partially complete**
 
-Automated unit/integration suites pass, Playwright visual tests pass for light/dark desktop/mobile, and JavaScript dependency audits are clean. Docker, database integration, Python vulnerability scanning, and full production-like deployment checks remain outstanding.
+Automated unit/integration suites pass, Playwright visual tests pass for light/dark desktop/mobile, and npm audits for backend/frontend report zero vulnerabilities. The Python audit command reports no known vulnerabilities for `ml-service/requirements.txt`. Docker is not installed on this host, so Compose build/network verification remains outstanding; live Mongo integration and full production-like deployment checks also remain outstanding.
 
 ## Phase 12 — Cloud deployment preparation
 

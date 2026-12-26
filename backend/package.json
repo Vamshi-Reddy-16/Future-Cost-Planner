@@ -7,10 +7,12 @@
   "scripts": {
     "start": "node app.js",
     "dev": "node --watch app.js",
+    "migrate": "node scripts/migrate.js",
     "test": "NODE_ENV=test node --test"
   },
   "dependencies": {
     "cors": "^2.8.5",
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "mongoose": "^9.13.6"
   }
 }
