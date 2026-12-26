@@ -8,8 +8,8 @@
 - [x] DVC pipeline metadata and reproducible evaluation commands.
 - [x] Desktop/mobile visual tests and connected browser journeys.
 - [x] npm and Python dependency audits.
-- [ ] Docker Compose execution on a Docker-capable runner.
-- [ ] Real Redis distributed-rate-limit verification.
+- [x] Docker Compose execution on a Docker-capable CI runner (PR #2 and combined PR verification).
+- [x] Real Redis distributed-rate-limit verification (PR #2 and combined PR verification).
 - [ ] Hosted MLflow/DVC/observability deployment.
 - [x] RBI/OEA source-workbook reconciliation and model activation on the candidate branch; independent publisher-side checksums unavailable.
 - [ ] Independent security/accessibility review.

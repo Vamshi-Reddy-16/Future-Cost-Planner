@@ -1,32 +1,66 @@
 schema: '2.0'
 stages:
   evaluate-flat:
-    cmd: python scripts/evaluate_models.py --asset flat --output reports/flat_evaluation.json
+    cmd: python scripts/evaluate_models.py --asset flat --output 
+      reports/flat_evaluation.json
     deps:
-    - path: data/raw/rbi_hpi_data.json
+    - path: data/provenance_manifest.json
       hash: md5
-      md5: 34f6999aa7f5649785b13acfdaeb68d2
-      size: 5446
+      md5: 966a9ee563ae6489b32078c6e81974fd
+      size: 5106
+    - path: data/rbi_hpi_data.json
+      hash: md5
+      md5: b2b95d952d4a020bec7071380ff7f81c
+      size: 4652
     - path: scripts/evaluate_models.py
       hash: md5
-      md5: 56f1760c9c554314b984d6cfc3979467
-      size: 1683
+      md5: 6865a43a5461d5cb83e2e3a126907ec3
+      size: 1798
+    - path: services/data_loader.py
+      hash: md5
+      md5: eb952ab2feeb88e2c85c606faab8d8a5
+      size: 4265
     - path: services/evaluation.py
       hash: md5
       md5: 32794d0d16dda811b5790fda3f302288
       size: 15423
+    - path: services/preprocessing.py
+      hash: md5
+      md5: 48a5330d0a717396057d7384b9fd658d
+      size: 9416
+    - path: services/provenance.py
+      hash: md5
+      md5: aa9f1caeceb793edf1a01a29e801f017
+      size: 1947
   evaluate-car:
-    cmd: python scripts/evaluate_models.py --asset car --output reports/car_evaluation.json
+    cmd: python scripts/evaluate_models.py --asset car --output 
+      reports/car_evaluation.json
     deps:
-    - path: data/raw/auto_wpi_data.json
+    - path: data/auto_wpi_data.json
       hash: md5
-      md5: db1a2dea7cfbac7e482a6ee868eec159
-      size: 5138
+      md5: 9e746d807f961dd9a5e63d3f59f11163
+      size: 16552
+    - path: data/provenance_manifest.json
+      hash: md5
+      md5: 966a9ee563ae6489b32078c6e81974fd
+      size: 5106
     - path: scripts/evaluate_models.py
       hash: md5
-      md5: 56f1760c9c554314b984d6cfc3979467
-      size: 1683
+      md5: 6865a43a5461d5cb83e2e3a126907ec3
+      size: 1798
+    - path: services/data_loader.py
+      hash: md5
+      md5: eb952ab2feeb88e2c85c606faab8d8a5
+      size: 4265
     - path: services/evaluation.py
       hash: md5
       md5: 32794d0d16dda811b5790fda3f302288
       size: 15423
+    - path: services/preprocessing.py
+      hash: md5
+      md5: 48a5330d0a717396057d7384b9fd658d
+      size: 9416
+    - path: services/provenance.py
+      hash: md5
+      md5: aa9f1caeceb793edf1a01a29e801f017
+      size: 1947
