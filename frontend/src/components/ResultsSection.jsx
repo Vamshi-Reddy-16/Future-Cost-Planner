@@ -34,10 +34,18 @@ export default function ResultsSection({ results, apiSource = 'backend' }) {
     recommendedIncome,
     monthlySavingsTarget,
     pythonForecasting,
+    appreciationRateSource,
   } = results;
 
   const isMlOnline = pythonForecasting && pythonForecasting.status === 'online';
   const isFallback = !pythonForecasting || pythonForecasting.isFallbackActive;
+  const rateSourceLabel = {
+    user_defined: 'Your entered appreciation rate',
+    source_reconciled_model: 'Source-reconciled model planning rate',
+    unverified_model: 'Unverified model scenario',
+    sample_model: 'Synthetic sample-model scenario',
+    deterministic_fallback: 'Deterministic fallback assumption',
+  }[appreciationRateSource] || 'Planning assumption';
 
   return (
     <div className="results-wrapper">
@@ -49,7 +57,7 @@ export default function ResultsSection({ results, apiSource = 'backend' }) {
         <div className="banner-text">
           <strong className="banner-title">Illustrative Projections & Planning Engine</strong>
           <span className="banner-description">
-            These are planning estimates using an explicitly labeled appreciation assumption ({formatPercent(inflationRate)} p.a.) and standard financial formulas. They are not authenticated property forecasts, bank approval or guarantees.
+            {rateSourceLabel}: {formatPercent(inflationRate)} p.a. These are illustrative calculations, not property-specific forecasts, bank approval or guarantees.
           </span>
         </div>
       </div>
@@ -65,6 +73,13 @@ export default function ResultsSection({ results, apiSource = 'backend' }) {
             <span className="online-desc-inline">
               Model: <strong>{pythonForecasting.forecastingModel}</strong> on {pythonForecasting.dataSource?.is_verified_official ? 'verified official' : 'unverified'} {pythonForecasting.dataSource?.agency} series ({pythonForecasting.dataSource?.series_name}). 
               Rolling-origin MAE: <strong>{pythonForecasting.evaluation?.test_mae}</strong> | RMSE: <strong>{pythonForecasting.evaluation?.test_rmse}</strong>.
+              {Number.isInteger(pythonForecasting.evaluation?.validation_folds) && (
+                <> Validation: {pythonForecasting.evaluation.validation_folds} folds at {pythonForecasting.evaluation.validation_horizon_quarters} quarters.</>
+              )}
+              {pythonForecasting.modelRateApplied === false && <> The model estimate is shown separately; it was not used in this plan.</>}
+              {pythonForecasting.planningRateConstraints?.applied && Number.isFinite(pythonForecasting.rawProjectedInflationRate) && Number.isFinite(pythonForecasting.planningInflationRate) && (
+                <> Raw model estimate: {formatPercent(pythonForecasting.rawProjectedInflationRate)}; bounded planning rate: {formatPercent(pythonForecasting.planningInflationRate)}.</>
+              )}
             </span>
           </div>
         </div>

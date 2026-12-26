@@ -1,4 +1,4 @@
-# 2.0.0-rc.1 release checklist
+# Release checklist — published RC3 and RC4 candidate
 
 - [x] Shared engine regression and 1,000 seeded scenarios.
 - [x] Real Mongo integration, ownership isolation, expiry and token journeys.
@@ -11,7 +11,7 @@
 - [x] Docker Compose execution on a Docker-capable CI runner (PR #2 and combined PR verification).
 - [x] Real Redis distributed-rate-limit verification (PR #2 and combined PR verification).
 - [ ] Hosted MLflow/DVC/observability deployment.
-- [x] RBI/OEA source-workbook reconciliation and model activation on the candidate branch; independent publisher-side checksums unavailable.
+- [x] RBI/OEA source-workbook reconciliation and model activation on main; independent publisher-side checksums unavailable.
 - [ ] Independent security/accessibility review.
 
-Unchecked items remain blockers for stable public production. This checklist supports an RC designation only for local/CI verification.
+RC3 final main CI: 7/7 passed (run 51964833130). RC4 is unreleased and requires fresh CI. Unchecked items remain blockers for stable public production. This checklist supports an RC designation only for local/CI verification.

@@ -16,7 +16,7 @@ An India-focused financial planning web application engineered to estimate the f
 
 ---
 
-## 📌 Status: Parts 5A/5B Complete; Local Part 5C Preparation Complete
+## Release status
 
 > **Current Phase:** Part 4A provenance safeguards, Part 4B forecasting evaluation/uncertainty improvements, and Part 4C integration hardening are implemented. The active RBI 2022–23-base housing series (18 quarters) and DPIIT/OEA 2011–12-base WPI series (56 complete quarters) were reconciled to the maintainer-supplied agency workbooks on 2026-12-26. The earlier mismatching series are superseded; publisher-side checksums are unavailable. Forecasts are illustrative and provisional source observations may be revised.
 > - **FastAPI ML Service (`ml-service/main.py`):** Runs on port `8000`. Exposes `GET /health`, `GET /forecast?asset=flat&years=10`, and `GET /historical?asset=flat`.
@@ -35,19 +35,19 @@ An India-focused financial planning web application engineered to estimate the f
 
 ## Verified development status
 
-The current local verification baseline is stronger than the public-beta defaults, but this repository is not being declared production-ready. On 2026-12-26:
+The published [2.0.0-rc.3](https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/releases/tag/2.0.0-rc.3) passed all seven [final main CI jobs](https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/actions/runs/51964833130). RC4 is work in progress and is not yet released. Historical local verification on 2026-12-26:
 
 - `./scripts/test-all.sh` passed: shared engine 4/4, ML 45 passed, backend 51 passed plus Mongo integration 4/4, frontend 72 passed, Vite production build passed, and Playwright visual/journey suites passed 2/2 each.
 - The shared engine retains 1,000 seeded financial scenarios and deterministic random-seed checks.
 - The connected scenario laboratory exercises digital twin planning, rent-vs-buy, loan amortization/prepayment inputs, stress/sensitivity tools, Monte Carlo, and JSON report download. Loan requests map principal and annual rate explicitly.
-- MLflow was executed locally with a SQLite tracking store. Flat and car evaluation runs completed with run IDs `2cfee8214f964c8d93764ba619edc65e` and `3a9ae920b6d0461fa68ec4d98671e783` respectively. This is local experiment evidence, not a hosted registry.
+- MLflow was executed locally with a SQLite tracking store. Historical pre-reconciliation flat and car evaluation runs completed with run IDs `2cfee8214f964c8d93764ba619edc65e` and `3a9ae920b6d0461fa68ec4d98671e783` respectively. This is local experiment evidence, not a hosted registry.
 - `dvc repro --no-run-cache` completed both evaluation stages and produced `ml-service/dvc.lock`. No remote DVC storage is configured.
 - Controlled drift tests pass. Hybrid semantic retrieval is indexed locally with the pinned `all-MiniLM-L6-v2` revision: Recall@1 0.98, Recall@3 1.00, MRR 0.99 and citation accuracy 1.00 across 50 fixed queries. Unrelated questions abstain and missing model/index conditions retain explicit lexical fallback.
 - PDF and CSV report exports are implemented and tested. Anonymous reports are generated locally; saved-analysis exports use an authenticated owner-scoped backend route.
-- A local MLflow server registered forecast artifacts and loaded the selected model for a serving prediction. DVC remains reproducible locally without a configured remote.
+- A local MLflow server registered forecast artifacts and loaded the selected model for a serving prediction. This historical registry run is not evidence for serving the new source-reconciled models. DVC remains reproducible locally without a configured remote.
 - `npm audit --audit-level=high` is clean for backend and frontend, and `pip-audit -r ml-service/requirements.txt` reports no known vulnerabilities.
 
-Known release blockers remain: official RBI/OEA observations are not observation-level authenticated in this repository; Mongo email delivery requires production SMTP configuration; Docker and real Redis are unavailable on this host; hosted MLflow/DVC/observability infrastructure is not configured; and independent security/accessibility review remains outstanding. See [production readiness](docs/PRODUCTION_READINESS.md), [release checklist](docs/RELEASE_CHECKLIST.md) and [data authentication](docs/DATA_AUTHENTICATION.md).
+Outstanding stable-release scope: production SMTP, hosted infrastructure and observability, production backup/restore, and independent security/accessibility review. RBI/OEA source-cell reconciliation, Docker runtime, Redis and CI verification are complete for RC3. Publisher-signed source checksums remain unavailable. See [production readiness](docs/PRODUCTION_READINESS.md), [release checklist](docs/RELEASE_CHECKLIST.md) and [source-workbook reconciliation](docs/SOURCE_WORKBOOK_RECONCILIATION.md).
 
 ### Architecture
 

@@ -131,6 +131,17 @@ export async function calculatePlan(formData) {
       signal: controller.signal,
     });
 
+    // Explicit server policy denials are not connectivity failures; do not turn them into successful local plans.
+    if ([401, 403, 429].includes(response.status)) {
+      const denied = await response.json().catch(() => ({}));
+      return {
+        success: false,
+        source: 'backend',
+        errors: denied?.errors || {},
+        message: typeof denied?.message === 'string' ? denied.message : response.status === 429 ? 'Too many requests. Please try again later.' : 'This planning request is not available under the current access or release policy.',
+      };
+    }
+
     const result = await response.json();
 
     const hasValidShape =
@@ -167,6 +178,7 @@ export async function calculatePlan(formData) {
     // Graceful offline fallback: compute deterministically using local engine
     // Ensures app remains 100% operational with clearly labeled fallback metadata
     const plan = localComputePlan(payload);
+    plan.appreciationRateSource = payload.customInflationRate !== undefined ? 'user_defined' : 'deterministic_fallback';
     const scenarios = localCalculateScenarios(payload);
     const chartData = localGenerateGrowthTrajectory({
       todayPrice: payload.todayPrice,

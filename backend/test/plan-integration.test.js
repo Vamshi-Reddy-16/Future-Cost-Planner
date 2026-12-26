@@ -111,6 +111,8 @@ describe('Part 4C dependency-injected end-to-end plan integration', () => {
       customInflationRate: 7.25,
     });
     assert.equal(result.plan.inflationRate, 7.25);
+    assert.equal(result.plan.appreciationRateSource, 'unverified_model');
+    assert.equal(result.plan.pythonForecasting.modelRateApplied, true);
     assert.equal(result.plan.futurePrice, expected.futurePrice);
     assert.equal(result.plan.emi, expected.emi);
     assert.equal(result.plan.monthlySavingsTarget, expected.monthlySavingsTarget);
@@ -141,7 +143,38 @@ describe('Part 4C dependency-injected end-to-end plan integration', () => {
     const car = await calculatePlanData(input('Car'), unavailable);
     assert.equal(flat.plan.inflationRate, 6.5);
     assert.equal(car.plan.inflationRate, 5);
+    assert.equal(flat.plan.appreciationRateSource, 'deterministic_fallback');
+    assert.equal(flat.plan.pythonForecasting.modelRateApplied, false);
     assert.equal(flat.plan.pythonForecasting.isFallbackActive, true);
     assert.equal(car.plan.pythonForecasting.isVerifiedOfficial, false);
+  });
+});
+
+
+describe('Applied appreciation rate provenance', () => {
+  it('keeps a user-entered rate separate from an available ML estimate', async () => {
+    const result = await calculatePlanData(input('Flat', { customInflationRate: 4.5 }), onlineClient('Flat'));
+    assert.equal(result.plan.inflationRate, 4.5);
+    assert.equal(result.plan.appreciationRateSource, 'user_defined');
+    assert.equal(result.plan.pythonForecasting.modelRateApplied, false);
+    assert.equal(result.plan.pythonForecasting.projectedInflationRate, 7.25);
+  });
+  it('labels a verified model planning rate independently of the raw estimate', async () => {
+    const payload = forecastPayload('Car');
+    payload.is_verified_official = true;
+    payload.data_source.is_verified_official = true;
+    payload.data_source.provenance = { verification_status: 'verified', is_verified_official: true };
+    payload.forecast.projected_annual_inflation_rate = 3;
+    payload.forecast.planning_annual_inflation_rate = 3;
+    payload.forecast.raw_projected_annual_inflation_rate = 1.99;
+    payload.forecast.planning_rate_constraints.applied = true;
+    const result = await calculatePlanData(input('Car'), {
+      fetchInflationForecast: async () => ({ isAvailable: true, data: payload }),
+      fetchHistoricalSeries: async () => ({ isAvailable: false }),
+    });
+    assert.equal(result.plan.inflationRate, 3);
+    assert.equal(result.plan.appreciationRateSource, 'source_reconciled_model');
+    assert.equal(result.plan.pythonForecasting.rawProjectedInflationRate, 1.99);
+    assert.equal(result.plan.pythonForecasting.modelRateApplied, true);
   });
 });

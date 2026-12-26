@@ -8,10 +8,10 @@ Housing planning and user-defined appreciation scenarios are enabled. Verified-d
 
 - Anonymous deterministic planner: implemented and regression-tested.
 - Feature gates: implemented in Express and FastAPI.
-- Forecasting: candidate branch enables source-reconciled housing forecasts; public release still requires full verification.
+- Forecasting: main enables source-reconciled housing forecasts; publisher-side checksums unavailable and the short series limits model evidence.
 - Database persistence: isolated real-Mongo integration verified; production deployment remains required.
-- CI workflow: configured for Mongo, Playwright, audits and Docker; GitHub-hosted execution remains to be observed.
-- Docker files: present, but full container execution is not verified here.
+- CI workflow: configured for Mongo, Playwright, audits and Docker; final RC3 main CI passed all seven jobs.
+- Docker files: Compose runtime and real Redis integration verified in GitHub-hosted CI.
 - Browser automation: connected Playwright journeys and visual snapshots pass locally; independent accessibility review remains open.
 
 ## Release blockers
@@ -19,7 +19,7 @@ Housing planning and user-defined appreciation scenarios are enabled. Verified-d
 | Category | Blocker | Required action |
 |---|---|---|
 | Critical | None identified in reviewed anonymous release scope. | Re-run independent security review before public launch. |
-| High | Official housing observations remain unauthenticated. | Download, hash and reconcile RBI DBIE data. |
-| High | Docker and real Redis are unavailable on this host. | Run Compose and distributed-rate-limit checks in Docker-capable CI. |
+| High | Current HPI has only two four-quarter validation folds, and source-side checksums are unavailable. | Monitor official revisions, update snapshots and validate longer series as available. |
+| High | Production SMTP, deployment secrets and backed-up database infrastructure are not configured. | Configure and exercise only in an approved production environment. |
 | High | Hosted MLflow/DVC/observability are not configured. | Provision only after explicit approval and operational review. |
 | Medium | Independent security and accessibility review remains outstanding. | Complete review before stable public launch. |
