@@ -61,7 +61,7 @@ jobs:
       - run: npm ci --prefix ../backend
       - run: python -m venv ../ml-service/venv && ../ml-service/venv/bin/pip install -r ../ml-service/requirements.txt
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:visual -- --update-snapshots
+      - run: npm run test:visual
 
   python-audit:
     runs-on: ubuntu-latest
