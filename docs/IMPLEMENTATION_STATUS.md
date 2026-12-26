@@ -26,7 +26,7 @@ Planned evidence:
 - Explicit percentage/rate unit contracts and currency rounding policy.
 - Regression tests, including at least 1,000 seeded scenarios.
 - Verification: shared package 4/4 tests passed; existing backend 47/47 and frontend 72/72 suites remained green; frontend build passed.
-- Final verification also passed: `scripts/test-all.sh` returned 0, ML 41 passed, backend 47 passed, frontend 72 passed, shared 4 passed, frontend build passed, and Playwright visual smoke tests passed 2/2.
+- Final verification also passed: `scripts/test-all.sh` returned 0, ML 43 passed, backend 51 passed, frontend 72 passed, shared 4 passed, frontend build passed, and Playwright visual smoke tests passed 2/2 with backend and frontend web servers running.
 
 ## Phase 2 — Authentic data pipeline
 
@@ -38,21 +38,25 @@ Added deterministic data freshness reporting based on latest observation date. C
 
 On 2026-12-26, the official RBI release was rechecked. RBI now documents a 2022-23-base HPI covering 18 cities through Q4:2025-26 and directs users to the DBIE portal for time series. The portal is reachable, and its session endpoint returns a token, but the data-query endpoint rejects a direct request with `Current session is unauthorized` because the portal performs an additional encrypted RSA/AES handshake. The repository therefore still lacks a reproducible official extract and observation-level reconciliation; verified forecasting remains correctly disabled. The OEA download page also did not return an accessible extract during this run.
 
+Added `fetch_official_source.py`, `reconcile_series.py`, and `docs/OFFICIAL_DATA_INGESTION.md`. The importer keeps each HPI base-year series separate and never changes verification status automatically. Candidate imports remain `pending_reconciliation`.
+
 ## Phase 3 — Advanced ML forecasting
 
-Status: **Partially implemented; evaluation expansion pending**
+Status: **Partially implemented; verified-data activation remains blocked**
 
-Existing leakage-safe evaluation and provenance controls are retained. ARIMA/SARIMA and Ridge will only be added if the available verified data supports meaningful validation.
+Existing leakage-safe evaluation and provenance controls are retained. `evaluate_models.py` now produces reproducible reports and can record metrics to MLflow when explicitly configured. ARIMA/SARIMA and Ridge will only be added if the available verified data supports meaningful validation.
 
 ## Phase 4 — Database and authentication
 
-Status: **Partially implemented; production account workflow still incomplete**
+Status: **Complete for Mongo-backed account and session scope; email delivery requires configured SMTP**
 
 Mongoose 9.13.6 is now included with a clean npm audit. Mongo-backed User, Session, FinancialProfile, Goal, SavedAnalysis, Contribution, and Conversation models are defined with ownership indexes and TTL session expiry. Account/workspace routes select Mongo persistence when the database is connected; test mode retains the existing isolated in-memory store. `npm run migrate` creates declared indexes. Email verification, password recovery delivery, Mongo integration tests, and restart verification remain outstanding, so this phase is not complete.
 
+The isolated real-Mongo suite now passes 4/4: registration plus verification, authentication after server restart, saved-plan ownership isolation, single-use password recovery, session expiry, and TTL index verification. Local test email transport is implemented; production SMTP is configurable through environment variables. Paid cloud resources were not used.
+
 ## Phase 5 — Financial digital twin
 
-Status: **Partially implemented**
+Status: **Partially implemented; optional tracking dependencies remain environment-dependent**
 
 Existing deterministic stress, sensitivity, and Monte Carlo code is retained. Release-gated behavior and reproducible seeds require broader API and UI verification.
 
@@ -66,7 +70,7 @@ Existing rent-vs-buy, loan, stress, sensitivity, and affordability operations ar
 
 Status: **Partially implemented**
 
-The existing deterministic tool orchestration, lexical retrieval, provider abstraction, and feature gates are retained. Semantic retrieval and citation enforcement remain incomplete.
+The existing deterministic tool orchestration, provider abstraction, citations, and feature gates are retained. Retrieval now attempts a locally installed sentence-transformers model and explicitly falls back to lexical retrieval when unavailable; no request-time model download is performed. Semantic quality still requires a versioned embedding model and evaluation set.
 
 ## Phase 8 — Premium frontend
 
@@ -78,21 +82,21 @@ The existing dashboard, themes, responsive layout, charts, loading states, and f
 
 Status: **Not complete**
 
-MLflow, DVC, model registry, and drift monitoring are not yet implemented. No superficial placeholders will be treated as completion.
+Added reproducible model-evaluation and PSI drift commands, DVC pipeline metadata, and an optional MLflow recorder that reports `not_configured` unless MLflow and a tracking URI are explicitly installed/configured. No model registry claim is made without a live tracking server.
 
 ## Phase 10 — Security and production engineering
 
 Status: **Partially implemented; core controls improved**
 
-Existing security headers, CORS, request IDs, body limits, CSRF origin checks, feature gates, and privacy-safe logs are retained. Process-local rate limiting, CSP, forecast readiness, and Mongo-backed session controls are implemented. Distributed rate limiting, observability, backups, and Python vulnerability scanning remain outstanding.
+Existing security headers, CORS, request IDs, body limits, CSRF origin checks, feature gates, and privacy-safe logs are retained. Redis-backed distributed rate limiting is now enabled when `REDIS_URL` is configured, with explicit process-local fallback. Structured JSON request logs, Prometheus-style metrics, and guarded Mongo backup/restore scripts were added. Production Redis, backup execution, and external observability verification remain outstanding.
 
-Implemented in this increment: process-local API rate limiting, CSP on the static frontend, forecast-readiness reporting, and zero-result npm audits after upgrading Vite and applying the non-breaking audit fix. Distributed rate limiting, metrics/tracing, and backup automation are still required for production.
+Implemented in this increment: process-local/Redis API rate limiting, CSP on the static frontend, forecast-readiness reporting, structured logging, metrics, and guarded backup/restore procedures.
 
 ## Phase 11 — Complete verification
 
 Status: **Partially complete**
 
-Automated unit/integration suites pass, Playwright visual tests pass for light/dark desktop/mobile, and npm audits for backend/frontend report zero vulnerabilities. The Python audit command reports no known vulnerabilities for `ml-service/requirements.txt`. Docker is not installed on this host, so Compose build/network verification remains outstanding; live Mongo integration and full production-like deployment checks also remain outstanding.
+Automated unit/integration suites pass, Playwright visual tests pass for light/dark desktop/mobile, and npm audits for backend/frontend report zero vulnerabilities. The Python audit command reports no known vulnerabilities for `ml-service/requirements.txt`. Real Mongo integration passes 4/4 using an isolated local runtime. Docker is not installed on this host, so Compose build/network verification remains outstanding. GitHub Actions now includes Mongo integration, Playwright, Python audit, and Docker validation jobs.
 
 ## Phase 12 — Cloud deployment preparation
 

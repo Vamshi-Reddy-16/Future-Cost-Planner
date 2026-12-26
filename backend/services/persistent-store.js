@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { getDatabaseModels } from '../db/connection.js';
 import { hashPassword, verifyPassword } from './auth-store.js';
+import { sendEmail } from './email-service.js';
 
 const SESSION_MS = 1000 * 60 * 60 * 24;
 const resourceModels = {
@@ -28,6 +29,16 @@ export async function persistentRegister({ email, password, displayName }) {
   if (!/^\S+@\S+\.\S+$/.test(normalized)) throw new Error('Invalid registration details');
   try {
     const user = await models.User.create({ email: normalized, passwordHash: await hashPassword(password), displayName: String(displayName || '').slice(0, 80) });
+    const token = rawToken();
+    user.emailVerificationTokenHash = tokenHash(token);
+    user.emailVerificationExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    await user.save();
+    try {
+      await sendEmail({ to: user.email, subject: 'Verify your Future Cost Planner account', text: `Verify your account: ${actionUrl('/api/auth/verify-email', token)}` });
+    } catch (error) {
+      await user.deleteOne();
+      throw error;
+    }
     return publicUser(user);
   } catch (error) {
     if (error?.code === 11000) throw new Error('Invalid registration details');
@@ -39,6 +50,7 @@ export async function persistentLogin({ email, password }) {
   const models = modelsOrThrow();
   const user = await models.User.findOne({ email: normalizeEmail(email) }).select('+passwordHash');
   if (!user || !(await verifyPassword(password, user.passwordHash))) throw new Error('Invalid email or password');
+  if (!user.emailVerified) throw new Error('Email verification required');
   await models.Session.deleteMany({ user: user._id });
   const token = newToken();
   await models.Session.create({ tokenHash: tokenHash(token), user: user._id, expiresAt: new Date(Date.now() + SESSION_MS) });
@@ -74,6 +86,54 @@ export async function persistentDeleteAccount(userId) {
   await Promise.all(Object.values(resourceModels).map((modelName) => models[modelName].deleteMany({ user: userId })));
   await models.Session.deleteMany({ user: userId });
   await models.User.deleteOne({ _id: userId });
+}
+
+function rawToken() { return crypto.randomBytes(32).toString('base64url'); }
+function actionUrl(path, token) { return `${process.env.APP_BASE_URL || 'http://localhost:5173'}${path}?token=${encodeURIComponent(token)}`; }
+
+export async function issueEmailVerification(userId) {
+  const models = modelsOrThrow();
+  const user = await models.User.findById(userId);
+  if (!user) throw new Error('User not found');
+  const token = rawToken();
+  user.emailVerificationTokenHash = tokenHash(token);
+  user.emailVerificationExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  await user.save();
+  await sendEmail({ to: user.email, subject: 'Verify your Future Cost Planner account', text: `Verify your account: ${actionUrl('/api/auth/verify-email', token)}` });
+}
+
+export async function verifyEmail(token) {
+  const models = modelsOrThrow();
+  const user = await models.User.findOne({ emailVerificationTokenHash: tokenHash(token), emailVerificationExpiresAt: { $gt: new Date() } }).select('+emailVerificationTokenHash');
+  if (!user) return false;
+  user.emailVerified = true;
+  user.emailVerificationTokenHash = undefined;
+  user.emailVerificationExpiresAt = undefined;
+  await user.save();
+  return true;
+}
+
+export async function issuePasswordReset(email) {
+  const models = modelsOrThrow();
+  const user = await models.User.findOne({ email: normalizeEmail(email) });
+  if (!user) return;
+  const token = rawToken();
+  user.passwordResetTokenHash = tokenHash(token);
+  user.passwordResetExpiresAt = new Date(Date.now() + 60 * 60 * 1000);
+  await user.save();
+  await sendEmail({ to: user.email, subject: 'Reset your Future Cost Planner password', text: `Reset your password: ${actionUrl('/reset-password', token)}` });
+}
+
+export async function resetPassword(token, nextPassword) {
+  const models = modelsOrThrow();
+  const user = await models.User.findOne({ passwordResetTokenHash: tokenHash(token), passwordResetExpiresAt: { $gt: new Date() } }).select('+passwordResetTokenHash');
+  if (!user) return false;
+  user.passwordHash = await hashPassword(nextPassword);
+  user.passwordResetTokenHash = undefined;
+  user.passwordResetExpiresAt = undefined;
+  await user.save();
+  await models.Session.deleteMany({ user: user._id });
+  return true;
 }
 
 function modelFor(type) {

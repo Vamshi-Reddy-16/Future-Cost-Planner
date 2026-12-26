@@ -8,11 +8,17 @@
     "start": "node app.js",
     "dev": "node --watch app.js",
     "migrate": "node scripts/migrate.js",
-    "test": "NODE_ENV=test node --test"
+    "test": "NODE_ENV=test node --test",
+    "test:integration": "NODE_ENV=test node --test test/mongodb.integration.test.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
     "express": "^4.21.2",
-    "mongoose": "^9.13.6"
+    "mongoose": "^9.13.6",
+    "nodemailer": "^11.3.0",
+    "redis": "^5.12.5"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^12.1.0"
   }
 }

@@ -14,3 +14,11 @@ export async function connectDatabase({ uri = process.env.MONGODB_URI } = {}) {
 
 export function databaseStatus() { return { status: connection.status, available: connection.status === 'connected' }; }
 export function getDatabaseModels() { return connection.models; }
+
+export async function disconnectDatabase() {
+  if (connection.models) {
+    const mongoose = await import('mongoose');
+    await mongoose.default.disconnect();
+  }
+  connection = { status: 'disabled', models: null, error: null };
+}
