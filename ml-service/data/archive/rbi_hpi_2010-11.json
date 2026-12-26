@@ -1,0 +1,562 @@
+{
+  "series_id": "RBI_ALL_INDIA_HPI",
+  "base_year": "2010-11 = 100",
+  "frequency": "Quarterly",
+  "date_range": "2010-Q2 to 2025-Q1",
+  "is_sample_mode": false,
+  "verification_status": "verified",
+  "source_url": "https://data.rbi.org.in/DBIE/#/dbie/home",
+  "source_file": "House Price Index Publication.xlsx",
+  "source_sha256": "96ae7c6b7a1e9dd6ae658ece6130ac982075a73b762015e9d4b4bec56d177485",
+  "source_acquisition_date": "2026-12-26",
+  "metadata": {
+    "coverage": "10 cities",
+    "quarter_convention": "RBI fiscal Q1=calendar Q2; no base-year concatenation"
+  },
+  "observations": [
+    {
+      "period": "2010-Q2",
+      "year": 2010,
+      "quarter": 2,
+      "index": 94.239884165952,
+      "source_period": "Q1.2010-11",
+      "provisional": false,
+      "yoy_growth": null
+    },
+    {
+      "period": "2010-Q3",
+      "year": 2010,
+      "quarter": 3,
+      "index": 99.811032815987,
+      "source_period": "Q2.2010-11",
+      "provisional": false,
+      "yoy_growth": null
+    },
+    {
+      "period": "2010-Q4",
+      "year": 2010,
+      "quarter": 4,
+      "index": 99.404513738963,
+      "source_period": "Q3.2010-11",
+      "provisional": false,
+      "yoy_growth": null
+    },
+    {
+      "period": "2011-Q1",
+      "year": 2011,
+      "quarter": 1,
+      "index": 106.632289576334,
+      "source_period": "Q4.2010-11",
+      "provisional": false,
+      "yoy_growth": null
+    },
+    {
+      "period": "2011-Q2",
+      "year": 2011,
+      "quarter": 2,
+      "index": 115.987160854861,
+      "source_period": "Q1.2011-12",
+      "provisional": false,
+      "yoy_growth": 23.076510419530095
+    },
+    {
+      "period": "2011-Q3",
+      "year": 2011,
+      "quarter": 3,
+      "index": 119.435481344013,
+      "source_period": "Q2.2011-12",
+      "provisional": false,
+      "yoy_growth": 19.661602504610777
+    },
+    {
+      "period": "2011-Q4",
+      "year": 2011,
+      "quarter": 4,
+      "index": 125.476595544868,
+      "source_period": "Q3.2011-12",
+      "provisional": false,
+      "yoy_growth": 26.228267535587445
+    },
+    {
+      "period": "2012-Q1",
+      "year": 2012,
+      "quarter": 1,
+      "index": 134.100968816836,
+      "source_period": "Q4.2011-12",
+      "provisional": false,
+      "yoy_growth": 25.760188916170847
+    },
+    {
+      "period": "2012-Q2",
+      "year": 2012,
+      "quarter": 2,
+      "index": 142.625684333416,
+      "source_period": "Q1.2012-13",
+      "provisional": false,
+      "yoy_growth": 22.966786394477534
+    },
+    {
+      "period": "2012-Q3",
+      "year": 2012,
+      "quarter": 3,
+      "index": 147.09565233557,
+      "source_period": "Q2.2012-13",
+      "provisional": false,
+      "yoy_growth": 23.159090314114227
+    },
+    {
+      "period": "2012-Q4",
+      "year": 2012,
+      "quarter": 4,
+      "index": 156.973392570649,
+      "source_period": "Q3.2012-13",
+      "provisional": false,
+      "yoy_growth": 25.101730636705355
+    },
+    {
+      "period": "2013-Q1",
+      "year": 2013,
+      "quarter": 1,
+      "index": 160.840570469735,
+      "source_period": "Q4.2012-13",
+      "provisional": false,
+      "yoy_growth": 19.93990191780175
+    },
+    {
+      "period": "2013-Q2",
+      "year": 2013,
+      "quarter": 2,
+      "index": 162.277913741924,
+      "source_period": "Q1.2013-14",
+      "provisional": false,
+      "yoy_growth": 13.778885269056463
+    },
+    {
+      "period": "2013-Q3",
+      "year": 2013,
+      "quarter": 3,
+      "index": 169.235124232127,
+      "source_period": "Q2.2013-14",
+      "provisional": false,
+      "yoy_growth": 15.051071561279116
+    },
+    {
+      "period": "2013-Q4",
+      "year": 2013,
+      "quarter": 4,
+      "index": 172.81061344267,
+      "source_period": "Q3.2013-14",
+      "provisional": false,
+      "yoy_growth": 10.089111672153695
+    },
+    {
+      "period": "2014-Q1",
+      "year": 2014,
+      "quarter": 1,
+      "index": 180.492825897116,
+      "source_period": "Q4.2013-14",
+      "provisional": false,
+      "yoy_growth": 12.218469115091146
+    },
+    {
+      "period": "2014-Q2",
+      "year": 2014,
+      "quarter": 2,
+      "index": 188.044615737819,
+      "source_period": "Q1.2014-15",
+      "provisional": false,
+      "yoy_growth": 15.878132397531687
+    },
+    {
+      "period": "2014-Q3",
+      "year": 2014,
+      "quarter": 3,
+      "index": 193.049027351809,
+      "source_period": "Q2.2014-15",
+      "provisional": false,
+      "yoy_growth": 14.071489726339713
+    },
+    {
+      "period": "2014-Q4",
+      "year": 2014,
+      "quarter": 4,
+      "index": 202.036802618016,
+      "source_period": "Q3.2014-15",
+      "provisional": false,
+      "yoy_growth": 16.912265163066387
+    },
+    {
+      "period": "2015-Q1",
+      "year": 2015,
+      "quarter": 1,
+      "index": 212.098670064031,
+      "source_period": "Q4.2014-15",
+      "provisional": false,
+      "yoy_growth": 17.51085895509823
+    },
+    {
+      "period": "2015-Q2",
+      "year": 2015,
+      "quarter": 2,
+      "index": 215.309349842761,
+      "source_period": "Q1.2015-16",
+      "provisional": false,
+      "yoy_growth": 14.499077252472814
+    },
+    {
+      "period": "2015-Q3",
+      "year": 2015,
+      "quarter": 3,
+      "index": 218.185050220562,
+      "source_period": "Q2.2015-16",
+      "provisional": false,
+      "yoy_growth": 13.020538468161025
+    },
+    {
+      "period": "2015-Q4",
+      "year": 2015,
+      "quarter": 4,
+      "index": 221.710320127704,
+      "source_period": "Q3.2015-16",
+      "provisional": false,
+      "yoy_growth": 9.737591000627766
+    },
+    {
+      "period": "2016-Q1",
+      "year": 2016,
+      "quarter": 1,
+      "index": 219.137553789918,
+      "source_period": "Q4.2015-16",
+      "provisional": false,
+      "yoy_growth": 3.3186835748484356
+    },
+    {
+      "period": "2016-Q2",
+      "year": 2016,
+      "quarter": 2,
+      "index": 231.085451316763,
+      "source_period": "Q1.2016-17",
+      "provisional": false,
+      "yoy_growth": 7.327179003384288
+    },
+    {
+      "period": "2016-Q3",
+      "year": 2016,
+      "quarter": 3,
+      "index": 234.892419044392,
+      "source_period": "Q2.2016-17",
+      "provisional": false,
+      "yoy_growth": 7.657430610823535
+    },
+    {
+      "period": "2016-Q4",
+      "year": 2016,
+      "quarter": 4,
+      "index": 240.164988662745,
+      "source_period": "Q3.2016-17",
+      "provisional": false,
+      "yoy_growth": 8.32377515147298
+    },
+    {
+      "period": "2017-Q1",
+      "year": 2017,
+      "quarter": 1,
+      "index": 242.002821444713,
+      "source_period": "Q4.2016-17",
+      "provisional": false,
+      "yoy_growth": 10.434207765555037
+    },
+    {
+      "period": "2017-Q2",
+      "year": 2017,
+      "quarter": 2,
+      "index": 251.198214623833,
+      "source_period": "Q1.2017-18",
+      "provisional": false,
+      "yoy_growth": 8.703604312804703
+    },
+    {
+      "period": "2017-Q3",
+      "year": 2017,
+      "quarter": 3,
+      "index": 252.358108813566,
+      "source_period": "Q2.2017-18",
+      "provisional": false,
+      "yoy_growth": 7.435612371071532
+    },
+    {
+      "period": "2017-Q4",
+      "year": 2017,
+      "quarter": 4,
+      "index": 257.510687370999,
+      "source_period": "Q3.2017-18",
+      "provisional": false,
+      "yoy_growth": 7.222409396488638
+    },
+    {
+      "period": "2018-Q1",
+      "year": 2018,
+      "quarter": 1,
+      "index": 258.228019430535,
+      "source_period": "Q4.2017-18",
+      "provisional": false,
+      "yoy_growth": 6.704549099452861
+    },
+    {
+      "period": "2018-Q2",
+      "year": 2018,
+      "quarter": 2,
+      "index": 264.576164610186,
+      "source_period": "Q1.2018-19",
+      "provisional": false,
+      "yoy_growth": 5.325654884285846
+    },
+    {
+      "period": "2018-Q3",
+      "year": 2018,
+      "quarter": 3,
+      "index": 266.735578641725,
+      "source_period": "Q2.2018-19",
+      "provisional": false,
+      "yoy_growth": 5.6972489989535635
+    },
+    {
+      "period": "2018-Q4",
+      "year": 2018,
+      "quarter": 4,
+      "index": 270.719306188503,
+      "source_period": "Q3.2018-19",
+      "provisional": false,
+      "yoy_growth": 5.1293478155623795
+    },
+    {
+      "period": "2019-Q1",
+      "year": 2019,
+      "quarter": 1,
+      "index": 267.553920560043,
+      "source_period": "Q4.2018-19",
+      "provisional": false,
+      "yoy_growth": 3.611498531442958
+    },
+    {
+      "period": "2019-Q2",
+      "year": 2019,
+      "quarter": 2,
+      "index": 273.679537125823,
+      "source_period": "Q1.2019-20",
+      "provisional": false,
+      "yoy_growth": 3.4407379550041695
+    },
+    {
+      "period": "2019-Q3",
+      "year": 2019,
+      "quarter": 3,
+      "index": 275.409567917288,
+      "source_period": "Q2.2019-20",
+      "provisional": false,
+      "yoy_growth": 3.2519056211896435
+    },
+    {
+      "period": "2019-Q4",
+      "year": 2019,
+      "quarter": 4,
+      "index": 278.771007844843,
+      "source_period": "Q3.2019-20",
+      "provisional": false,
+      "yoy_growth": 2.9741881987291663
+    },
+    {
+      "period": "2020-Q1",
+      "year": 2020,
+      "quarter": 1,
+      "index": 278.078816438804,
+      "source_period": "Q4.2019-20",
+      "provisional": false,
+      "yoy_growth": 3.9337475813212786
+    },
+    {
+      "period": "2020-Q2",
+      "year": 2020,
+      "quarter": 2,
+      "index": 281.433337373742,
+      "source_period": "Q1.2020-21",
+      "provisional": false,
+      "yoy_growth": 2.833167700204875
+    },
+    {
+      "period": "2020-Q3",
+      "year": 2020,
+      "quarter": 3,
+      "index": 278.453229822358,
+      "source_period": "Q2.2020-21",
+      "provisional": false,
+      "yoy_growth": 1.105140220104528
+    },
+    {
+      "period": "2020-Q4",
+      "year": 2020,
+      "quarter": 4,
+      "index": 284.884894840755,
+      "source_period": "Q3.2020-21",
+      "provisional": false,
+      "yoy_growth": 2.193157402980317
+    },
+    {
+      "period": "2021-Q1",
+      "year": 2021,
+      "quarter": 1,
+      "index": 285.472779553783,
+      "source_period": "Q4.2020-21",
+      "provisional": false,
+      "yoy_growth": 2.6589451183909985
+    },
+    {
+      "period": "2021-Q2",
+      "year": 2021,
+      "quarter": 2,
+      "index": 286.981458411568,
+      "source_period": "Q1.2021-22",
+      "provisional": false,
+      "yoy_growth": 1.971380181750848
+    },
+    {
+      "period": "2021-Q3",
+      "year": 2021,
+      "quarter": 3,
+      "index": 285.082938389652,
+      "source_period": "Q2.2021-22",
+      "provisional": false,
+      "yoy_growth": 2.3809056090042358
+    },
+    {
+      "period": "2021-Q4",
+      "year": 2021,
+      "quarter": 4,
+      "index": 293.792080624961,
+      "source_period": "Q3.2021-22",
+      "provisional": false,
+      "yoy_growth": 3.126591105921883
+    },
+    {
+      "period": "2022-Q1",
+      "year": 2022,
+      "quarter": 1,
+      "index": 290.595372527243,
+      "source_period": "Q4.2021-22",
+      "provisional": false,
+      "yoy_growth": 1.7944243165554985
+    },
+    {
+      "period": "2022-Q2",
+      "year": 2022,
+      "quarter": 2,
+      "index": 296.60911400731,
+      "source_period": "Q1.2022-23",
+      "provisional": false,
+      "yoy_growth": 3.3548005676153236
+    },
+    {
+      "period": "2022-Q3",
+      "year": 2022,
+      "quarter": 3,
+      "index": 298.029538403137,
+      "source_period": "Q2.2022-23",
+      "provisional": false,
+      "yoy_growth": 4.5413450859656646
+    },
+    {
+      "period": "2022-Q4",
+      "year": 2022,
+      "quarter": 4,
+      "index": 302.038114405248,
+      "source_period": "Q3.2022-23",
+      "provisional": false,
+      "yoy_growth": 2.8067583587501277
+    },
+    {
+      "period": "2023-Q1",
+      "year": 2023,
+      "quarter": 1,
+      "index": 303.914429523231,
+      "source_period": "Q4.2022-23",
+      "provisional": false,
+      "yoy_growth": 4.583368578843872
+    },
+    {
+      "period": "2023-Q2",
+      "year": 2023,
+      "quarter": 2,
+      "index": 311.884308288348,
+      "source_period": "Q1.2023-24",
+      "provisional": false,
+      "yoy_growth": 5.149940969332967
+    },
+    {
+      "period": "2023-Q3",
+      "year": 2023,
+      "quarter": 3,
+      "index": 308.595941689417,
+      "source_period": "Q2.2023-24",
+      "provisional": false,
+      "yoy_growth": 3.5454214850298094
+    },
+    {
+      "period": "2023-Q4",
+      "year": 2023,
+      "quarter": 4,
+      "index": 313.547775809511,
+      "source_period": "Q3.2023-24",
+      "provisional": false,
+      "yoy_growth": 3.810665229097654
+    },
+    {
+      "period": "2024-Q1",
+      "year": 2024,
+      "quarter": 1,
+      "index": 316.325244265249,
+      "source_period": "Q4.2023-24",
+      "provisional": false,
+      "yoy_growth": 4.083654323846231
+    },
+    {
+      "period": "2024-Q2",
+      "year": 2024,
+      "quarter": 2,
+      "index": 322.176911968998,
+      "source_period": "Q1.2024-25",
+      "provisional": false,
+      "yoy_growth": 3.3001351485545616
+    },
+    {
+      "period": "2024-Q3",
+      "year": 2024,
+      "quarter": 3,
+      "index": 321.999921426744,
+      "source_period": "Q2.2024-25",
+      "provisional": false,
+      "yoy_growth": 4.343537268813891
+    },
+    {
+      "period": "2024-Q4",
+      "year": 2024,
+      "quarter": 4,
+      "index": 323.255378988882,
+      "source_period": "Q3.2024-25",
+      "provisional": false,
+      "yoy_growth": 3.0960523174843546
+    },
+    {
+      "period": "2025-Q1",
+      "year": 2025,
+      "quarter": 1,
+      "index": 326.229666324121,
+      "source_period": "Q4.2024-25(P)**",
+      "provisional": true,
+      "yoy_growth": 3.1310880931674223
+    }
+  ],
+  "name": "RBI All-India House Price Index (historical base, not active)",
+  "source": "Reserve Bank of India (DBIE Database)",
+  "coverage": "10 cities",
+  "units": "Index points (2010-11 = 100)"
+}

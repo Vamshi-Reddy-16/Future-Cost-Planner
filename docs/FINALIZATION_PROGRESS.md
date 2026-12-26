@@ -33,7 +33,7 @@ Final product engineering for Parts 5A, 5B and local deployment preparation for 
 - Sandbox TCP binding remains restricted (`listen EPERM`).
 - Elevated TCP permission request was rejected by the execution policy.
 - npm audit requires registry network access; pip-audit is not installed.
-- Historical RBI and automobile snapshots remain unverified pending reproducible official source extracts.
+- The active RBI 2022–23-base housing series (18 quarters) and DPIIT/OEA 2011–12-base WPI series (56 complete quarters) were reconciled to the maintainer-supplied agency workbooks on 2026-12-26. The earlier mismatching series are superseded; publisher-side checksums are unavailable. Forecasts are illustrative and provisional source observations may be revised.
 - Complete observation-level authentication remains blocked until the owner supplies or downloads the official DBIE/OEA source extracts.
 - Local Git initialization is blocked by the managed workspace's permission on repository metadata.
 

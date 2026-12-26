@@ -6,23 +6,23 @@
 
 **Highlights:** Time-series forecasting · affordability scenarios · tested financial calculations · graceful service fallbacks.
 
-**Scope:** Planning prototype; historical index snapshots remain unverified and forecasts are illustrative, not financial advice.
+**Scope:** Planning prototype; active historical index snapshots are reconciled to supplied agency workbooks and forecasts are illustrative, not financial advice.
 
 ---
 
 The intended public beta is an anonymous, housing-focused planner. User-defined appreciation scenarios remain available; unverified historical forecasts, automobile planning, AI, Monte Carlo and account persistence are disabled by default through server-side feature flags. See `docs/SECURITY_AUDIT.md`, `docs/PRODUCTION_READINESS.md` and `docs/PRIVACY_AND_SECURITY.md`.
 
-An India-focused financial planning web application engineered to estimate the future cost of major asset purchases (Residential Flats and Automobiles), taking into account asset-specific compounding, down payment targets, loan EMIs, illustrative affordability references, disciplined monthly savings, and **time-series forecasting** based on claimed RBI and DPIIT/OEA index snapshots whose local observations remain explicitly unverified.
+An India-focused financial planning web application engineered to estimate the future cost of major asset purchases (Residential Flats and Automobiles), taking into account asset-specific compounding, down payment targets, loan EMIs, illustrative affordability references, disciplined monthly savings, and **time-series forecasting** based on reconciled RBI and DPIIT/OEA index snapshots.
 
 ---
 
 ## 📌 Status: Parts 5A/5B Complete; Local Part 5C Preparation Complete
 
-> **Current Phase:** Part 4A provenance safeguards, Part 4B forecasting evaluation/uncertainty improvements, and Part 4C integration hardening are implemented. The checked-in historical snapshots remain explicitly **unverified** because the repository does not contain reproducible official source extracts or source-side checksums.
+> **Current Phase:** Part 4A provenance safeguards, Part 4B forecasting evaluation/uncertainty improvements, and Part 4C integration hardening are implemented. The active RBI 2022–23-base housing series (18 quarters) and DPIIT/OEA 2011–12-base WPI series (56 complete quarters) were reconciled to the maintainer-supplied agency workbooks on 2026-12-26. The earlier mismatching series are superseded; publisher-side checksums are unavailable. Forecasts are illustrative and provisional source observations may be revised.
 > - **FastAPI ML Service (`ml-service/main.py`):** Runs on port `8000`. Exposes `GET /health`, `GET /forecast?asset=flat&years=10`, and `GET /historical?asset=flat`.
-> - **RBI House Price Index Snapshot:** `ml-service/data/rbi_hpi_data.json` — 56 locally stored observations. Claimed source: RBI DBIE HPI, base 2010-11=100. Status: **unverified**; see `ml-service/data/provenance_manifest.json`.
-> - **DPIIT/OEA Automobile WPI Snapshot:** `ml-service/data/auto_wpi_data.json` — 52 locally stored observations. Claimed source: WPI Manufacture of Motor Vehicles, base 2011-12=100. Status: **unverified**; see `ml-service/data/provenance_manifest.json`.
-> - **CPI Governance Notice:** General MoSPI Consumer Price Index is **NOT** used as a direct house price or car price index. The General CPI Housing sub-index captures only tenant rental equivalence — not capital asset acquisition prices. RBI HPI and DPIIT/OEA WPI are the intended official instruments, while the local snapshots in this repository remain explicitly unverified until observation-level reconciliation is completed.
+> - **RBI House Price Index Snapshot:** `ml-service/data/rbi_hpi_data.json` — 18 current-base observations, 2022-Q2–2026-Q3, 2022-23=100; source-reconciled.
+> - **DPIIT/OEA Automobile WPI Snapshot:** `ml-service/data/auto_wpi_data.json` — 56 quarterly means, 2012-Q2–2026-Q1; source-reconciled, wholesale price proxy.
+> - **CPI Governance Notice:** General MoSPI Consumer Price Index is **NOT** used as a direct house price or car price index. The General CPI Housing sub-index captures only tenant rental equivalence — not capital asset acquisition prices. RBI HPI and DPIIT/OEA WPI are the intended official instruments, and are reconciled against the supplied source exports.
 > - **Model Selection:** Naive, Historical CAGR, Historical Average Growth, Holt and Damped Holt candidates are compared using leakage-safe expanding-window rolling-origin validation across feasible 1-, 4-, 8-, 12- and 20-quarter horizons. RMSE is primary, with a documented simplicity tie-break. Full series is refitted for projection.
 > - **Express Integration (`backend/services/forecasting.js`):** Express queries Python at startup of each request. Configurable via `ML_SERVICE_URL` and `ML_SERVICE_TIMEOUT_MS` environment variables.
 > - **Request-time write isolation:** API requests only read and preprocess in memory. Processed snapshots are written only by the explicit `ml-service/scripts/ingest_data.py --write-processed` command.
@@ -209,8 +209,8 @@ The core forecasting class implements:
 
 | Asset | Index | Agency | Frequency | Period |
 |---|---|---|---|---|
-| Flat | All-India House Price Index (HPI) | Reserve Bank of India (DBIE) | Quarterly | Local snapshot labels 2011-Q1 to 2024-Q4 | **Unverified snapshot** |
-| Car | WPI Manufacture of Motor Vehicles | DPIIT/OEA, Ministry of Commerce | Monthly official source, locally aggregated quarterly | Local snapshot labels 2012-Q1 to 2024-Q4 | **Unverified snapshot** |
+| Flat | All-India House Price Index (HPI) | Reserve Bank of India (DBIE) | Quarterly | 2022-Q2 to 2026-Q3 | **Source-reconciled** |
+| Car | WPI Manufacture of Motor Vehicles | DPIIT/OEA, Ministry of Commerce | Monthly official source, locally aggregated quarterly | 2012-Q2 to 2026-Q1 | **Source-reconciled** |
 
 The authoritative source references are recorded in `ml-service/data/provenance_manifest.json`. RBI publishes HPI using fiscal-year quarter labels such as `Q1:2024-25`, while the checked-in snapshot uses calendar-style labels such as `2024-Q1`; the exact mapping is not established. The automobile WPI source is monthly, while the local snapshot is quarterly and does not record its aggregation procedure.
 
@@ -598,7 +598,7 @@ npm run build
 | **Part 1** | Frontend Foundation (React 19, Vite, CSS design system) | ✅ Complete |
 | **Part 2** | Pure JavaScript Financial Calculation Engine | ✅ Complete |
 | **Part 3** | Node.js & Express Backend with REST API | ✅ Complete |
-| **Part 4A** | Historical provenance and reproducible processing safeguards | ✅ Implemented; snapshots unverified |
+| **Part 4A** | Historical provenance and reproducible processing safeguards | ✅ Implemented; source-reconciled |
 | **Part 4B** | Forecasting methodology, evaluation, uncertainty and explainability | ✅ Implemented; methodology disclosed |
 | **Part 4C** | End-to-end integration, API hardening and fallback testing | ✅ Complete; live socket checks require local execution |
 | **Part 5A** | Product/UI/UX and trust improvements | ✅ Implemented locally |
@@ -607,4 +607,4 @@ npm run build
 | **Future** | Public deployment, accounts and database | Not started |
 ## Housing-first reliability mode
 
-The public-beta configuration is intentionally conservative. Inherited housing and automobile snapshots remain unverified, so public data-driven forecasts are blocked until official housing observations are reconciled. Anonymous user-defined appreciation planning remains available. Server flags can explicitly enable automobile planning, AI, Monte Carlo, account persistence and experimental forecasting; see `docs/HOUSING_RELEASE_READINESS.md`.
+The public-beta configuration is intentionally conservative. Housing forecasting is enabled for the reconciled current-base series; automobile forecasting remains opt-in through release flags. Anonymous user-defined appreciation planning remains available. Server flags can explicitly enable automobile planning, AI, Monte Carlo, account persistence and experimental forecasting; see `docs/HOUSING_RELEASE_READINESS.md`.

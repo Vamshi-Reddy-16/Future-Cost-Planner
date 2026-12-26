@@ -106,9 +106,9 @@ def test_forecast_invalid_years_boundary():
 def test_forecaster_holdout_split_and_no_shuffling():
     forecaster = AssetInflationForecaster()
     observations, _, is_sample = forecaster.load_series("flat")
-    assert len(observations) >= 40
+    assert len(observations) == 18
     assert is_sample is False
-    assert forecaster.load_series("flat")[1]["provenance"]["verification_status"] == "unverified"
+    assert forecaster.load_series("flat")[1]["provenance"]["verification_status"] == "verified"
 
     eval_result = forecaster.evaluate_models(observations)
     assert eval_result["selected_model"]["rmse"] >= 0.0
@@ -149,11 +149,11 @@ def test_historical_endpoint_flat_and_car():
     flat_data = res_flat.json()["data"]
     assert flat_data["asset"] == "flat"
     assert flat_data["is_real_data_backed"] is True
-    assert flat_data["is_verified_official"] is False
+    assert flat_data["is_verified_official"] is True
     assert flat_data["is_sample_mode"] is False
-    assert flat_data["observation_count"] == 56
+    assert flat_data["observation_count"] == 18
     assert flat_data["frequency_consistent"] is True
-    assert flat_data["observations"][0]["date"] == "2011-01-01"
+    assert flat_data["observations"][0]["date"] == "2022-04-01"
     assert flat_data["observations"][1]["qoq_change"] is not None
 
     res_car = client.get("/historical?asset=car")
@@ -161,8 +161,8 @@ def test_historical_endpoint_flat_and_car():
     car_data = res_car.json()["data"]
     assert car_data["asset"] == "car"
     assert car_data["is_real_data_backed"] is True
-    assert car_data["is_verified_official"] is False
-    assert car_data["observation_count"] == 52
+    assert car_data["is_verified_official"] is True
+    assert car_data["observation_count"] == 56
     assert "wholesale" in car_data["data_source"]["asset_index_note"].lower()
 
 
@@ -180,7 +180,9 @@ def test_historical_missing_data_activates_labeled_sample_mode():
     assert any("SAMPLE FALLBACK MODE" in lim for lim in hist["limitations"])
 
 
-def test_unverified_snapshot_is_explicitly_disclosed():
+def test_unverified_snapshot_is_explicitly_disclosed(monkeypatch):
+    from services import provenance
+    monkeypatch.setattr(provenance, "load_provenance_manifest", lambda _: {"datasets": {}})
     payload = client.get("/forecast?asset=flat&years=2").json()["data"]
     assert payload["is_verified_official"] is False
     assert payload["mode"] == "unverified_data_backed"
@@ -226,6 +228,8 @@ def test_api_reads_do_not_write_processed_snapshots(tmp_path):
 
 
 def test_public_mode_rejects_unverified_data_driven_forecast(monkeypatch):
+    from services import provenance
+    monkeypatch.setattr(provenance, "load_provenance_manifest", lambda _: {"datasets": {}})
     monkeypatch.setenv("PUBLIC_REQUIRE_VERIFIED_HOUSING_DATA", "true")
     response = client.get("/forecast?asset=flat&years=2")
     assert response.status_code == 503
@@ -356,3 +360,29 @@ def test_model_metrics_and_uncertainty_metadata_are_exposed():
     assert "raw_uncertainty_lower_bound_percent" in row
     assert "uncertainty_lower_bound_percent" in row
 
+
+
+def test_verified_source_is_available_under_public_gate(monkeypatch):
+    monkeypatch.setenv("PUBLIC_REQUIRE_VERIFIED_HOUSING_DATA", "true")
+    response = client.get("/forecast?asset=flat&years=3")
+    assert response.status_code == 200
+    payload = response.json()["data"]
+    assert payload["mode"] == "verified_data_backed"
+    assert payload["historical_observation_count"] == 18
+    assert payload["data_source"]["base_year"] == "2022-23 = 100"
+    assert any("Short history" in note for note in payload["limitations"])
+    assert any("provisional" in note for note in payload["limitations"])
+    history = client.get("/historical?asset=flat").json()["data"]
+    assert history["observations"][-1]["provisional"] is True
+    assert client.get("/health").json()["forecast_readiness"]["housing"]["ready"] is True
+
+
+def test_source_snapshot_digest_detects_tampering(tmp_path):
+    import shutil
+    from pathlib import Path
+    from services.data_loader import load_asset_series
+    source = Path(__file__).resolve().parents[1] / "data"
+    shutil.copytree(source, tmp_path / "data")
+    snapshot = tmp_path / "data" / "rbi_hpi_data.json"
+    snapshot.write_text(snapshot.read_text() + " ")
+    assert not load_asset_series("flat", str(tmp_path / "data"))[1]["provenance"]["is_verified_official"]

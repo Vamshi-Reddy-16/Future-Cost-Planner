@@ -2,12 +2,20 @@ stages:
   evaluate-flat:
     cmd: python scripts/evaluate_models.py --asset flat --output reports/flat_evaluation.json
     deps:
-      - data/raw/rbi_hpi_data.json
+      - data/rbi_hpi_data.json
+      - data/provenance_manifest.json
+      - services/data_loader.py
+      - services/preprocessing.py
+      - services/provenance.py
       - scripts/evaluate_models.py
       - services/evaluation.py
   evaluate-car:
     cmd: python scripts/evaluate_models.py --asset car --output reports/car_evaluation.json
     deps:
-      - data/raw/auto_wpi_data.json
+      - data/auto_wpi_data.json
+      - data/provenance_manifest.json
+      - services/data_loader.py
+      - services/preprocessing.py
+      - services/provenance.py
       - scripts/evaluate_models.py
       - services/evaluation.py

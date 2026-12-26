@@ -23,10 +23,10 @@
       "id": "rbi-hpi",
       "title": "RBI House Price Index release reference",
       "path": "rbi_hpi_reference.md",
-      "source_url": "https://www.rbi.org.in/scripts/bs_pressreleasedisplay.aspx/BS_PressReleaseDisplay.aspx?prid=58605",
-      "retrieval_date": "2026-12-14",
+      "source_url": "https://data.rbi.org.in/DBIE/#/dbie/home",
+      "retrieval_date": "2026-12-26",
       "source_type": "official-reference",
-      "verification_status": "reference only; inherited observations remain unverified"
+      "verification_status": "reference; active observations reconciled to supplied workbook"
     },
     {
       "id": "nhb-residex",

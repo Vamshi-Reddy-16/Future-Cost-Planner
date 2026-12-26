@@ -32,7 +32,7 @@ Planned evidence:
 
 Status: **Partially implemented; authoritative extract access remains blocked**
 
-The repository's RBI HPI and DPIIT/OEA WPI snapshots remain explicitly unverified. No dataset will be marked verified without observation-level reconciliation against an authoritative extract.
+The active RBI 2022–23-base housing series (18 quarters) and DPIIT/OEA 2011–12-base WPI series (56 complete quarters) were reconciled to the maintainer-supplied agency workbooks on 2026-12-26. The earlier mismatching series are superseded; publisher-side checksums are unavailable. Forecasts are illustrative and provisional source observations may be revised.
 
 Added deterministic data freshness reporting based on latest observation date. Current snapshots are reported stale/unknown as appropriate; no authenticity claim was added.
 

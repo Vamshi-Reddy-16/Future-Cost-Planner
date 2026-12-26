@@ -8,7 +8,7 @@ Housing planning and user-defined appreciation scenarios are enabled. Verified-d
 
 - Anonymous deterministic planner: implemented and regression-tested.
 - Feature gates: implemented in Express and FastAPI.
-- Forecasting: blocked for public data-driven use while inherited data is unverified.
+- Forecasting: candidate branch enables source-reconciled housing forecasts; public release still requires full verification.
 - Database persistence: isolated real-Mongo integration verified; production deployment remains required.
 - CI workflow: configured for Mongo, Playwright, audits and Docker; GitHub-hosted execution remains to be observed.
 - Docker files: present, but full container execution is not verified here.

@@ -2,39 +2,41 @@
   "documentation": "Official Indian Economic Data Sources & Data Governance Standards for Asset Inflation Forecasting",
   "data_governance_rules": {
     "cpi_distinction": "CRITICAL METHODOLOGICAL NOTICE: General MoSPI CPI (Consumer Price Index) is NOT a direct house-price or car-price index. General CPI tracks a broad consumer expenditure basket (Food & Beverages 45.86%, Fuel & Light 6.84%, Clothing 6.53%, Housing rental equivalence 10.07%, Miscellaneous 28.32%). The CPI Housing sub-index strictly measures rental expenditure / rent paid by tenants, NOT freehold capital asset acquisition or residential real estate purchase prices. Freehold asset purchases compound differently due to urban land scarcity, FSI regulations, and construction inputs (steel, cement). Similarly, automobile asset prices are driven by automotive-grade commodity inputs (semiconductors, steel, aluminium, battery minerals) and regulatory safety/emission overhauls (BS-VI, mandatory airbags), which track industrial wholesale indices rather than the general CPI consumer basket.",
-    "anti_fabrication_policy": "The local files are claimed agency benchmarks but remain explicitly unverified until complete observation-level reconciliation against authoritative source extracts is available. If local data files are missing, the service activates a clearly labeled synthetic sample/fallback mode; it never fabricates or silently fills historical observations."
+    "anti_fabrication_policy": "Selected snapshots are reconciled to source workbook observations; hashes identify received bytes and normalized files. No rebasing or concatenation. Missing files trigger explicit sample mode."
   },
   "sources": {
     "residential_real_estate": {
       "primary_source": "Reserve Bank of India (RBI)",
       "publication": "RBI All-India House Price Index (HPI)",
-      "table_id": "Table 240: All-India and City-wise House Price Index",
-      "base_year": "2010-11 = 100",
+      "table_id": "DBIE House Price Index, current base 2022-23 (All India)",
+      "base_year": "2022-23 = 100",
       "frequency": "Quarterly",
-      "date_range": "2011-Q1 to 2024-Q4",
-      "units": "Index points (Base 2010-11=100) and Year-on-Year (YoY) Percentage Growth",
-      "coverage": "Official registered property transaction prices across 10 major urban centers: Mumbai, Delhi, Bengaluru, Chennai, Kolkata, Ahmedabad, Hyderabad, Lucknow, Kanpur, and Jaipur.",
+      "date_range": "2022-Q2 to 2026-Q3",
+      "units": "Index points (base 2022-23 = 100)",
+      "coverage": "All-India weighted index covering 18 cities",
       "secondary_source": "National Housing Bank (NHB) RESIDEX",
       "limitations": [
         "Captures officially registered property transactions; may under-represent unorganized cash components or stamp-duty undervaluation.",
         "Reflects municipal jurisdiction averages; micro-market appreciation in tech corridors or peri-urban outskirts can diverge significantly from city-wide medians.",
         "Long-horizon forecasting beyond 5 years entails compounding uncertainty fans that cannot anticipate future zoning, infrastructure corridors, or interest-rate regime shifts."
-      ]
+      ],
+      "source_url": "https://data.rbi.org.in/DBIE/#/dbie/home"
     },
     "automobiles": {
       "primary_source": "Office of the Economic Adviser, Department for Promotion of Industry and Internal Trade (DPIIT), Ministry of Commerce and Industry",
       "publication": "Wholesale Price Index (WPI) - Manufacture of Motor Vehicles, Trailers and Semi-Trailers",
-      "sub_series_code": "1314000000 (Manufacture of Motor Vehicles)",
+      "sub_series_code": "1319000000 (Manufacture of Motor Vehicles, Trailers and Semi-Trailers)",
       "base_year": "2011-12 = 100",
-      "frequency": "Monthly / Annualized",
-      "date_range": "2012-04 to 2024-12",
-      "units": "Index points (Base 2011-12=100) and Annualized Growth (%)",
-      "coverage": "Ex-factory wholesale prices across passenger cars, commercial vehicles, and two/three-wheelers manufactured in India.",
+      "frequency": "Monthly source; quarterly mean",
+      "date_range": "2012-Q2 to 2026-Q1",
+      "units": "Index points (base 2011-12 = 100)",
+      "coverage": "India wholesale motor vehicles, trailers and semi-trailers",
       "secondary_source": "MoSPI CPI Transport & Communication Sub-group (Combined)",
       "limitations": [
         "WPI measures ex-factory prices; final consumer on-road costs include state motor vehicle road tax, GST/compensation cess, and mandatory third-party insurance tariffs.",
         "Does not capture episodic price shocks caused by regulatory technology mandates (e.g. BS-IV to BS-VI emission transition in 2020, mandatory 6 airbags in 2023, E20 ethanol blending norms)."
-      ]
+      ],
+      "source_url": "https://eaindustry.nic.in/download_data_1112.asp"
     },
     "macro_consumer_inflation": {
       "primary_source": "National Statistical Office (NSO), Ministry of Statistics and Programme Implementation (MoSPI)",
