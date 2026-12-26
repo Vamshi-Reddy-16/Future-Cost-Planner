@@ -58,6 +58,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: npm ci --prefix ../backend
       - run: python -m venv ../ml-service/venv && ../ml-service/venv/bin/pip install -r ../ml-service/requirements.txt
       - run: npx playwright install --with-deps chromium
       - run: npm run test:visual
