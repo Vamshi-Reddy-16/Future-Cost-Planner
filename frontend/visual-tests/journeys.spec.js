@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 
+test.use({ video: 'on' });
+
 test.describe('connected planning journeys', () => {
-  test.use({ video: 'on' });
   test.beforeEach(async ({ page }) => {
     page.__consoleErrors = [];
     page.on('console', (message) => { if (message.type() === 'error') page.__consoleErrors.push(message.text()); });
