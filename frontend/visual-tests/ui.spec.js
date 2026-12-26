@@ -9,6 +9,7 @@ test.describe('Future Cost Planner visual smoke checks', () => {
       await expect(page.getByText('Residential Flat')).toBeVisible();
       await expect(page.getByText('Car / Vehicle')).toHaveCount(0);
       await expect(page.locator('.income-optional-group')).toBeVisible();
+      await expect(page.getByText('Illustrative Future Cost', { exact: true })).toBeVisible();
       await page.screenshot({ path: `test-results/planner-${theme}-desktop.png`, fullPage: true });
 
       await page.setViewportSize({ width: 390, height: 844 });
