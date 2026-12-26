@@ -23,7 +23,7 @@ function reportLines(report) {
   return [
     'Future Cost Planner 2.0 report', `Operation: ${report.operation || 'analysis'}`,
     `Generated: ${report.generatedAt || new Date().toISOString()}`,
-    'Data provenance: planning assumptions; inherited market observations remain unverified.',
+    'Data provenance: planning assumptions; source verification is reported separately from planning assumptions.',
     'Assumptions and limitations are included below; this is not a lender decision or guarantee.', '', 'Inputs',
     ...flatten(report.inputs || {}, '  ').map(([key, value]) => `${key}: ${value}`), '', 'Results',
     ...flatten(report.result || {}, '  ').slice(0, 80).map(([key, value]) => `${key}: ${value}`), '', 'Limitations',

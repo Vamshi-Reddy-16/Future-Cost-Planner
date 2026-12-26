@@ -16,4 +16,4 @@ The API returns p10, p25, p50, p75 and p90 for future price, EMI, required down 
 
 ## Limitations
 
-The inherited asset datasets are unverified. Distributions, volatility, correlations and future rate paths are assumption-based rather than empirically calibrated. Annual shocks are a planning approximation and do not model every monthly regime change, tax, lender rule or behavioral response.
+The active asset datasets were source-reconciled, but risk distributions are not empirically calibrated. Distributions, volatility, correlations and future rate paths are assumption-based rather than empirically calibrated. Annual shocks are a planning approximation and do not model every monthly regime change, tax, lender rule or behavioral response.

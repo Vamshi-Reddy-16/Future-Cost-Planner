@@ -1,51 +1,76 @@
 {
-  "manifest_version": "1.0",
-  "audit_date": "2026-12-14",
-  "verification_policy": "A repository snapshot is verified only when its complete observation values have been reconciled against an authoritative source extract. Agency metadata or a matching date range alone is insufficient.",
+  "manifest_version": "2.0",
+  "audit_date": "2026-12-26",
+  "verification_policy": "Verified means the normalized snapshot was completely reconciled to the preserved agency workbook supplied by the maintainer, with a recorded SHA-256. It does not imply a publisher-signed checksum, current release status, or forecast accuracy.",
   "datasets": {
     "flat": {
-      "verification_status": "unverified",
-      "source_snapshot_retrieval_date": null,
-      "retrieval_date_note": "The original dataset download date was not recorded in the inherited project.",
-      "verification_note": "The repository contains a claimed RBI HPI snapshot, but no reproducible DBIE export, exact DBIE series identifier, or source-side checksum is present. The observations are therefore not presented as verified official history.",
+      "verification_status": "verified",
+      "source_snapshot_retrieval_date": "2026-12-26",
+      "retrieval_date_note": "Date original source workbook was provided by maintainer; publisher-side version/download timestamp not independently authenticated.",
+      "verification_note": "All selected observation values independently checked against original workbook cells (WPI complete-quarter means). Original workbook SHA-256 identifies received bytes; no publisher-signed hash available.",
       "source_urls": [
-        "https://www.rbi.org.in/scripts/bs_pressreleasedisplay.aspx/BS_PressReleaseDisplay.aspx?prid=58605",
-        "https://cimsdbie.rbi.org.in/DBIE/#/dbie/home"
+        "https://data.rbi.org.in/DBIE/#/dbie/home"
       ],
-      "dataset_identifier": "Claimed: RBI All-India House Price Index (HPI), DBIE Table 240; exact DBIE series identifier not captured",
-      "agency": "Reserve Bank of India",
+      "dataset_identifier": "RBI DBIE House Price Index, All India, base 2022-23",
+      "agency": "Reserve Bank of India (DBIE Database)",
       "series_name": "RBI All-India House Price Index (HPI)",
-      "base_year": "2010-11 = 100",
+      "base_year": "2022-23 = 100",
       "source_frequency": "Quarterly",
-      "observation_period_in_file": "2011-Q1 to 2024-Q4",
-      "source_period_convention": "RBI releases use fiscal-year quarter labels such as Q1:2024-25; the repository's calendar-quarter labels are not proven to be an exact one-to-one mapping.",
+      "observation_period_in_file": "2022-Q2 to 2026-Q3",
+      "source_period_convention": "RBI fiscal Q1=calendar Q2; Q4=calendar Q1 following year",
       "price_concept": "Registered residential property transaction prices, not general consumer inflation or rent",
       "not_a_cpi_proxy": true,
-      "snapshot_sha256": "75bf61fdb3c6a1eaec10fedaa559b5a9cc234c7d0bbc8d5fbf798b56317deb26",
-      "snapshot_path": "data/raw/rbi_hpi_data.json"
+      "snapshot_sha256": "40e02efb2c7b92228d0bbfcd2cf7ec59fcbdefa74e986c7fcdd3b67926796ca4",
+      "snapshot_path": "data/raw/rbi_hpi_data.json",
+      "source_workbook": "House Price Index Publication.xlsx",
+      "source_workbook_sha256": "96ae7c6b7a1e9dd6ae658ece6130ac982075a73b762015e9d4b4bec56d177485",
+      "reconciled_observations": 18,
+      "reconciliation_mismatches": 0,
+      "reuse_terms_url": "https://rbi.org.in/scripts/Disclaimer.aspx",
+      "attribution": "Reserve Bank of India (DBIE Database); RBI All-India House Price Index (HPI); https://data.rbi.org.in/DBIE/#/dbie/home",
+      "publisher_checksum_available": false,
+      "coverage": "All-India weighted index covering 18 cities",
+      "provisional_note": "Source-marked provisional quarters preserved."
     },
     "car": {
-      "verification_status": "unverified",
-      "source_snapshot_retrieval_date": null,
-      "retrieval_date_note": "The original dataset download date was not recorded in the inherited project.",
-      "verification_note": "The repository contains a claimed DPIIT/OEA WPI snapshot, but no reproducible official download, exact source-file version, or source-side checksum is present. The observations are therefore not presented as verified official history.",
+      "verification_status": "verified",
+      "source_snapshot_retrieval_date": "2026-12-26",
+      "retrieval_date_note": "Date original source workbook was provided by maintainer; publisher-side version/download timestamp not independently authenticated.",
+      "verification_note": "All selected observation values independently checked against original workbook cells (WPI complete-quarter means). Original workbook SHA-256 identifies received bytes; no publisher-signed hash available.",
       "source_urls": [
-        "https://www.eaindustry.nic.in/download_data_1112.asp",
-        "https://eaindustry.nic.in/price_data_links.asp"
+        "https://eaindustry.nic.in/download_data_1112.asp",
+        "https://data.gov.in/resource/wholesale-price-index-base-year-2011-12-till-last-month"
       ],
-      "dataset_identifier": "Claimed: WPI Manufacture of Motor Vehicles, Trailers and Semi-Trailers; sub-series code 1314000000",
+      "dataset_identifier": "OEA WPI commodity 1319000000, base 2011-12",
       "agency": "Office of the Economic Adviser, DPIIT, Ministry of Commerce and Industry",
       "series_name": "WPI Manufacture of Motor Vehicles, Trailers and Semi-Trailers",
       "base_year": "2011-12 = 100",
-      "source_frequency": "Official source is monthly; repository snapshot is quarterly",
-      "observation_period_in_file": "2012-Q1 to 2024-Q4",
-      "source_period_convention": "The repository uses calendar-quarter labels derived from an unrecorded aggregation; the exact monthly-to-quarterly aggregation cannot be reproduced from the snapshot alone.",
+      "source_frequency": "Monthly; complete calendar-quarter arithmetic means",
+      "observation_period_in_file": "2012-Q2 to 2026-Q1",
+      "source_period_convention": "Three consecutive monthly values per calendar quarter; incomplete quarter dropped",
       "price_concept": "Wholesale/ex-factory motor-vehicle prices, not consumer retail/on-road prices",
       "not_a_cpi_proxy": true,
-      "snapshot_sha256": "bea5621f83c81613b77e9bffdf29113ecbbbe01e3c896ec01a0dfe57e4aee788",
-      "snapshot_path": "data/raw/auto_wpi_data.json"
+      "snapshot_sha256": "e0bcd449c3c2456f93fe1b7b57e706c8159762b488bdc25ced4ca769106bf84e",
+      "snapshot_path": "data/raw/auto_wpi_data.json",
+      "source_workbook": "monthly_index_202606.xls",
+      "source_workbook_sha256": "3265d404b82f5911660797d270a4f813e33b3aa48184dae234478b044bc91d59",
+      "reconciled_observations": 56,
+      "reconciliation_mismatches": 0,
+      "reuse_terms_url": "https://data.gov.in/Godl",
+      "attribution": "Office of the Economic Adviser, DPIIT, Ministry of Commerce and Industry; WPI Manufacture of Motor Vehicles, Trailers and Semi-Trailers; https://eaindustry.nic.in/download_data_1112.asp",
+      "publisher_checksum_available": false,
+      "coverage": "India wholesale motor vehicles, trailers and semi-trailers",
+      "provisional_note": "Latest two source months may be provisional; latest complete quarter may include provisional values."
     }
   },
-  "source_metadata_sha256": "5bedb30404f063dda53dffde4548b0a5b18207b80ca790e0a647e91df109946f",
-  "source_metadata_path": "data/raw/sources_metadata.json"
+  "source_metadata_sha256": "8552a9cc7da13564972de6baeee06e5d91ee49ae9c2382739a42f9378b5a437a",
+  "source_metadata_path": "data/raw/sources_metadata.json",
+  "archived_housing_series": {
+    "snapshot_path": "data/archive/rbi_hpi_2010-11.json",
+    "snapshot_sha256": "fd722cc68d99e96041882bf868bf48a4f4be23a5e2f03518891ef66ac99ee1f5",
+    "source_workbook_sha256": "96ae7c6b7a1e9dd6ae658ece6130ac982075a73b762015e9d4b4bec56d177485",
+    "observations": 60,
+    "reconciliation_mismatches": 0,
+    "active": false
+  }
 }

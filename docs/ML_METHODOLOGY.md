@@ -2,9 +2,9 @@
 
 ## Historical series
 
-- Flats use the checked-in RBI All-India House Price Index snapshot, 56 quarterly observations, claimed base year 2010-11 = 100.
-- Cars use the checked-in DPIIT/OEA WPI Manufacture of Motor Vehicles snapshot, 52 quarterly observations, claimed base year 2011-12 = 100.
-- Both snapshots remain **unverified**. The manifest records the claimed source, identifiers, hashes and missing verification evidence.
+- Flats use the current RBI 2022–23 base, 18 consecutive quarterly observations.
+- Cars use DPIIT/OEA commodity 1319000000, 56 complete quarterly means.
+- Both active snapshots were reconciled against the original source workbooks.
 - The residential index is a property price index, not general CPI inflation. The automobile series is a wholesale index, not a retail or on-road vehicle price index.
 
 ## Models and validation
@@ -15,14 +15,14 @@ Feasible horizons are evaluated independently at 1, 4, 8, 12 and 20 quarters. A 
 
 The selected model is refit on the full available series before projection. Short series fail gracefully to deterministic handling rather than being padded with fabricated observations.
 
-Observed inherited-snapshot results:
+Current source-reconciled results (four-quarter horizon):
 
-| Asset | Primary folds × horizon | CAGR RMSE | Average RMSE | Holt RMSE | Damped Holt RMSE | Selected |
-|---|---:|---:|---:|---:|---:|---|
-| Flat | 7 × 4 quarters | 7.43 | 7.97 | 3.75 | 4.50 | Holt |
-| Car | 6 × 4 quarters | 2.73 | 2.69 | 3.03 | 3.23 | CAGR |
+| Asset | Folds | Selected | MAE | RMSE | MAPE |
+|---|---:|---|---:|---:|---:|
+| Flat | 2 | CAGR | 0.84 | 1.08 | 0.75% |
+| Car | 7 | CAGR | 1.01 | 1.30 | 0.81% |
 
-Metrics are index-point errors for the historical validation targets; MAPE and sMAPE are percentage errors, MASE is relative to the in-sample naive change, and bias is signed index-point error. These small-sample results do not establish reliable long-term accuracy. The inherited data is unverified, so these are model diagnostics, not evidence of official-data authenticity.
+Housing has only two primary folds and no evidence for multi-year accuracy. Model selection uses the same preprocessing as the API. Vehicle wholesale growth is not retail vehicle inflation. The raw vehicle rate (1.99%) is raised to the existing 3% planning floor; this is an assumption, not a model estimate.
 
 ## Uncertainty and planning constraints
 
@@ -36,7 +36,7 @@ Uncertainty uses empirical validation rate errors and a square-root-of-time exte
 - offline fallback: deterministic financial baseline with no historical authenticity claim.
 ## Reliability controls
 
-Evaluation uses identical expanding-window chronological origins for Naive, CAGR, average-growth, Holt and damped Holt candidates. Requested horizons are 1, 4, 8, 12 and 20 quarters; an evaluation is omitted when fewer than two folds are feasible. Metrics include MAE, RMSE, MAPE, sMAPE, MASE, bias and annualized endpoint growth-rate error. The current inherited series are short and unverified; validation does not establish long-horizon accuracy.
+Evaluation uses identical expanding-window chronological origins for Naive, CAGR, average-growth, Holt and damped Holt candidates. Requested horizons are 1, 4, 8, 12 and 20 quarters; an evaluation is omitted when fewer than two folds are feasible. Metrics include MAE, RMSE, MAPE, sMAPE, MASE, bias and annualized endpoint growth-rate error. The current source-reconciled housing series is short; validation does not establish long-horizon accuracy.
 
 The legacy 80/20 result is retained as comparison metadata only. It is not the primary selection method. Future work should add an untouched final evaluation period when authenticated history is long enough.
 

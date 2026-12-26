@@ -133,6 +133,7 @@ def preprocess_observations(observations: List[Dict[str, Any]], fill_missing: bo
                 "quarter": q,
                 "index": idx_val,
                 "raw_yoy_growth": raw.get("yoy_growth"),
+                "provisional": bool(raw.get("provisional") or raw.get("provisional_possible")),
             }
         )
 
@@ -185,6 +186,7 @@ def preprocess_observations(observations: List[Dict[str, Any]], fill_missing: bo
                 "index": row["index"],
                 "qoq_change": qoq_change,
                 "yoy_growth": yoy_growth,
+                "provisional": row["provisional"],
             }
         )
 

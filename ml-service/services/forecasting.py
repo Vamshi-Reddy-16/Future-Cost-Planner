@@ -19,7 +19,7 @@ def build_data_source_info(
         "DPIIT WPI captures ex-factory wholesale motor vehicle prices rather than final retail on-road car prices "
         "(no official Indian government retail car price index exists)."
         if normalized_asset == "car"
-        else "RBI All-India HPI tracks registered residential property transactions across 10 major cities; "
+        else "RBI All-India HPI tracks registered residential property transactions in the geographic coverage documented for the selected base-year series; "
              "micro-market prices may diverge."
     )
 
@@ -64,6 +64,8 @@ def get_historical_series_payload(asset: str, data_dir: str) -> Dict[str, Any]:
     processed = preprocess_observations(raw_obs, fill_missing=False)
     data_source = build_data_source_info(normalized, source_meta, is_sample, processed)
     limitations = [data_source["asset_index_note"]]
+    if any(r.get("provisional") or r.get("provisional_possible") for r in raw_obs):
+        limitations.append("Recent source observations may be provisional and are subject to revision.")
     if not data_source["is_verified_official"] and not is_sample:
         limitations.insert(
             0,
@@ -142,6 +144,10 @@ def generate_asset_forecast(asset: str, years: int, data_dir: str) -> Dict[str, 
         data_source_info["asset_index_note"],
     ]
 
+    if len(records) < 24:
+        limitations.append(f"Short history: {len(records)} quarters and {eval_results.get('validation_folds', 0)} primary validation folds; long-range accuracy is not established.")
+    if any(r.get("provisional") or r.get("provisional_possible") for r in raw_obs):
+        limitations.append("Recent source observations may be provisional and are subject to revision.")
     if is_sample:
         limitations.insert(
             0,

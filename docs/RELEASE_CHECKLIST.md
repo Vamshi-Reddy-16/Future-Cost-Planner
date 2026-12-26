@@ -11,7 +11,7 @@
 - [ ] Docker Compose execution on a Docker-capable runner.
 - [ ] Real Redis distributed-rate-limit verification.
 - [ ] Hosted MLflow/DVC/observability deployment.
-- [ ] RBI/OEA observation-level authentication and model activation.
+- [x] RBI/OEA source-workbook reconciliation and model activation on the candidate branch; independent publisher-side checksums unavailable.
 - [ ] Independent security/accessibility review.
 
 Unchecked items remain blockers for stable public production. This checklist supports an RC designation only for local/CI verification.

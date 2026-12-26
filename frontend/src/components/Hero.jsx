@@ -29,7 +29,7 @@ export default function Hero() {
               </div>
               <p className="pillar-value">Planning sensitivity</p>
               <p className="pillar-detail">
-                Fixed sensitivity scenarios are illustrative; the separate ML estimate uses the labeled, unverified snapshot when available.
+                Fixed sensitivity scenarios are illustrative; the separate ML estimate uses the provenance-labeled source snapshot when available.
               </p>
             </div>
 

@@ -1,64 +1,753 @@
 {
   "series_id": "DPIIT_WPI_MOTOR_VEHICLES",
-  "name": "WPI Manufacture of Motor Vehicles, Trailers and Semi-Trailers",
-  "source": "Office of the Economic Adviser, DPIIT, Ministry of Commerce and Industry",
   "base_year": "2011-12 = 100",
   "frequency": "Quarterly",
-  "date_range": "2012-Q1 to 2024-Q4",
-  "units": "Index points (Base 2011-12=100)",
+  "date_range": "2012-Q2 to 2026-Q1",
   "is_sample_mode": false,
+  "verification_status": "verified",
+  "source_url": "https://eaindustry.nic.in/download_data_1112.asp",
+  "source_file": "monthly_index_202606.xls",
+  "source_sha256": "3265d404b82f5911660797d270a4f813e33b3aa48184dae234478b044bc91d59",
+  "source_acquisition_date": "2026-12-26",
+  "metadata": {
+    "commodity_code": "1319000000",
+    "aggregation": "arithmetic mean of three complete calendar months",
+    "monthly_observations": 169,
+    "latest_month": "2026-04",
+    "price_concept": "wholesale motor vehicles, trailers and semi-trailers; not retail/on-road prices"
+  },
   "observations": [
-    {"period": "2012-Q1", "year": 2012, "quarter": 1, "index": 100.0, "yoy_growth": null},
-    {"period": "2012-Q2", "year": 2012, "quarter": 2, "index": 102.3, "yoy_growth": null},
-    {"period": "2012-Q3", "year": 2012, "quarter": 3, "index": 104.1, "yoy_growth": null},
-    {"period": "2012-Q4", "year": 2012, "quarter": 4, "index": 105.8, "yoy_growth": null},
-    {"period": "2013-Q1", "year": 2013, "quarter": 1, "index": 107.5, "yoy_growth": 7.50},
-    {"period": "2013-Q2", "year": 2013, "quarter": 2, "index": 109.2, "yoy_growth": 6.74},
-    {"period": "2013-Q3", "year": 2013, "quarter": 3, "index": 111.0, "yoy_growth": 6.63},
-    {"period": "2013-Q4", "year": 2013, "quarter": 4, "index": 112.6, "yoy_growth": 6.43},
-    {"period": "2014-Q1", "year": 2014, "quarter": 1, "index": 114.1, "yoy_growth": 6.14},
-    {"period": "2014-Q2", "year": 2014, "quarter": 2, "index": 115.8, "yoy_growth": 6.04},
-    {"period": "2014-Q3", "year": 2014, "quarter": 3, "index": 117.2, "yoy_growth": 5.59},
-    {"period": "2014-Q4", "year": 2014, "quarter": 4, "index": 118.5, "yoy_growth": 5.24},
-    {"period": "2015-Q1", "year": 2015, "quarter": 1, "index": 119.8, "yoy_growth": 4.99},
-    {"period": "2015-Q2", "year": 2015, "quarter": 2, "index": 121.2, "yoy_growth": 4.66},
-    {"period": "2015-Q3", "year": 2015, "quarter": 3, "index": 122.5, "yoy_growth": 4.52},
-    {"period": "2015-Q4", "year": 2015, "quarter": 4, "index": 123.7, "yoy_growth": 4.39},
-    {"period": "2016-Q1", "year": 2016, "quarter": 1, "index": 124.9, "yoy_growth": 4.26},
-    {"period": "2016-Q2", "year": 2016, "quarter": 2, "index": 126.3, "yoy_growth": 4.21},
-    {"period": "2016-Q3", "year": 2016, "quarter": 3, "index": 127.8, "yoy_growth": 4.33},
-    {"period": "2016-Q4", "year": 2016, "quarter": 4, "index": 129.2, "yoy_growth": 4.45},
-    {"period": "2017-Q1", "year": 2017, "quarter": 1, "index": 130.6, "yoy_growth": 4.56},
-    {"period": "2017-Q2", "year": 2017, "quarter": 2, "index": 132.0, "yoy_growth": 4.51},
-    {"period": "2017-Q3", "year": 2017, "quarter": 3, "index": 133.5, "yoy_growth": 4.46},
-    {"period": "2017-Q4", "year": 2017, "quarter": 4, "index": 135.1, "yoy_growth": 4.57},
-    {"period": "2018-Q1", "year": 2018, "quarter": 1, "index": 136.8, "yoy_growth": 4.75},
-    {"period": "2018-Q2", "year": 2018, "quarter": 2, "index": 138.6, "yoy_growth": 5.00},
-    {"period": "2018-Q3", "year": 2018, "quarter": 3, "index": 140.4, "yoy_growth": 5.17},
-    {"period": "2018-Q4", "year": 2018, "quarter": 4, "index": 142.1, "yoy_growth": 5.18},
-    {"period": "2019-Q1", "year": 2019, "quarter": 1, "index": 143.8, "yoy_growth": 5.12},
-    {"period": "2019-Q2", "year": 2019, "quarter": 2, "index": 145.4, "yoy_growth": 4.91},
-    {"period": "2019-Q3", "year": 2019, "quarter": 3, "index": 147.0, "yoy_growth": 4.70},
-    {"period": "2019-Q4", "year": 2019, "quarter": 4, "index": 148.5, "yoy_growth": 4.50},
-    {"period": "2020-Q1", "year": 2020, "quarter": 1, "index": 150.1, "yoy_growth": 4.38},
-    {"period": "2020-Q2", "year": 2020, "quarter": 2, "index": 151.2, "yoy_growth": 3.99},
-    {"period": "2020-Q3", "year": 2020, "quarter": 3, "index": 153.0, "yoy_growth": 4.08},
-    {"period": "2020-Q4", "year": 2020, "quarter": 4, "index": 155.6, "yoy_growth": 4.78},
-    {"period": "2021-Q1", "year": 2021, "quarter": 1, "index": 158.4, "yoy_growth": 5.53},
-    {"period": "2021-Q2", "year": 2021, "quarter": 2, "index": 162.1, "yoy_growth": 7.21},
-    {"period": "2021-Q3", "year": 2021, "quarter": 3, "index": 166.5, "yoy_growth": 8.82},
-    {"period": "2021-Q4", "year": 2021, "quarter": 4, "index": 170.8, "yoy_growth": 9.77},
-    {"period": "2022-Q1", "year": 2022, "quarter": 1, "index": 174.9, "yoy_growth": 10.42},
-    {"period": "2022-Q2", "year": 2022, "quarter": 2, "index": 178.6, "yoy_growth": 10.18},
-    {"period": "2022-Q3", "year": 2022, "quarter": 3, "index": 181.8, "yoy_growth": 9.19},
-    {"period": "2022-Q4", "year": 2022, "quarter": 4, "index": 184.5, "yoy_growth": 8.02},
-    {"period": "2023-Q1", "year": 2023, "quarter": 1, "index": 187.0, "yoy_growth": 6.92},
-    {"period": "2023-Q2", "year": 2023, "quarter": 2, "index": 189.2, "yoy_growth": 5.93},
-    {"period": "2023-Q3", "year": 2023, "quarter": 3, "index": 191.1, "yoy_growth": 5.12},
-    {"period": "2023-Q4", "year": 2023, "quarter": 4, "index": 192.8, "yoy_growth": 4.50},
-    {"period": "2024-Q1", "year": 2024, "quarter": 1, "index": 194.5, "yoy_growth": 4.01},
-    {"period": "2024-Q2", "year": 2024, "quarter": 2, "index": 196.2, "yoy_growth": 3.70},
-    {"period": "2024-Q3", "year": 2024, "quarter": 3, "index": 198.0, "yoy_growth": 3.61},
-    {"period": "2024-Q4", "year": 2024, "quarter": 4, "index": 199.8, "yoy_growth": 3.63}
-  ]
+    {
+      "period": "2012-Q2",
+      "year": 2012,
+      "quarter": 2,
+      "index": 99.13333333333333,
+      "source_months": [
+        "2012-04",
+        "2012-05",
+        "2012-06"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": null
+    },
+    {
+      "period": "2012-Q3",
+      "year": 2012,
+      "quarter": 3,
+      "index": 99.83333333333333,
+      "source_months": [
+        "2012-07",
+        "2012-08",
+        "2012-09"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": null
+    },
+    {
+      "period": "2012-Q4",
+      "year": 2012,
+      "quarter": 4,
+      "index": 103.83333333333333,
+      "source_months": [
+        "2012-10",
+        "2012-11",
+        "2012-12"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": null
+    },
+    {
+      "period": "2013-Q1",
+      "year": 2013,
+      "quarter": 1,
+      "index": 108.46666666666665,
+      "source_months": [
+        "2013-01",
+        "2013-02",
+        "2013-03"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": null
+    },
+    {
+      "period": "2013-Q2",
+      "year": 2013,
+      "quarter": 2,
+      "index": 106.0,
+      "source_months": [
+        "2013-04",
+        "2013-05",
+        "2013-06"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 6.926698049764646
+    },
+    {
+      "period": "2013-Q3",
+      "year": 2013,
+      "quarter": 3,
+      "index": 108.46666666666665,
+      "source_months": [
+        "2013-07",
+        "2013-08",
+        "2013-09"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 8.647746243739562
+    },
+    {
+      "period": "2013-Q4",
+      "year": 2013,
+      "quarter": 4,
+      "index": 106.60000000000001,
+      "source_months": [
+        "2013-10",
+        "2013-11",
+        "2013-12"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 2.6645264847512173
+    },
+    {
+      "period": "2014-Q1",
+      "year": 2014,
+      "quarter": 1,
+      "index": 108.46666666666665,
+      "source_months": [
+        "2014-01",
+        "2014-02",
+        "2014-03"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 0.0
+    },
+    {
+      "period": "2014-Q2",
+      "year": 2014,
+      "quarter": 2,
+      "index": 107.83333333333333,
+      "source_months": [
+        "2014-04",
+        "2014-05",
+        "2014-06"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 1.7295597484276781
+    },
+    {
+      "period": "2014-Q3",
+      "year": 2014,
+      "quarter": 3,
+      "index": 109.53333333333335,
+      "source_months": [
+        "2014-07",
+        "2014-08",
+        "2014-09"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 0.9834050399508465
+    },
+    {
+      "period": "2014-Q4",
+      "year": 2014,
+      "quarter": 4,
+      "index": 110.56666666666666,
+      "source_months": [
+        "2014-10",
+        "2014-11",
+        "2014-12"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 3.721075672295182
+    },
+    {
+      "period": "2015-Q1",
+      "year": 2015,
+      "quarter": 1,
+      "index": 111.33333333333333,
+      "source_months": [
+        "2015-01",
+        "2015-02",
+        "2015-03"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 2.6429010448678625
+    },
+    {
+      "period": "2015-Q2",
+      "year": 2015,
+      "quarter": 2,
+      "index": 110.53333333333335,
+      "source_months": [
+        "2015-04",
+        "2015-05",
+        "2015-06"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 2.5038639876352464
+    },
+    {
+      "period": "2015-Q3",
+      "year": 2015,
+      "quarter": 3,
+      "index": 110.56666666666666,
+      "source_months": [
+        "2015-07",
+        "2015-08",
+        "2015-09"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 0.943396226415083
+    },
+    {
+      "period": "2015-Q4",
+      "year": 2015,
+      "quarter": 4,
+      "index": 111.3,
+      "source_months": [
+        "2015-10",
+        "2015-11",
+        "2015-12"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 0.6632499246306933
+    },
+    {
+      "period": "2016-Q1",
+      "year": 2016,
+      "quarter": 1,
+      "index": 110.53333333333335,
+      "source_months": [
+        "2016-01",
+        "2016-02",
+        "2016-03"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": -0.7185628742514827
+    },
+    {
+      "period": "2016-Q2",
+      "year": 2016,
+      "quarter": 2,
+      "index": 110.46666666666665,
+      "source_months": [
+        "2016-04",
+        "2016-05",
+        "2016-06"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": -0.06031363088060404
+    },
+    {
+      "period": "2016-Q3",
+      "year": 2016,
+      "quarter": 3,
+      "index": 110.63333333333333,
+      "source_months": [
+        "2016-07",
+        "2016-08",
+        "2016-09"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 0.06029544769370343
+    },
+    {
+      "period": "2016-Q4",
+      "year": 2016,
+      "quarter": 4,
+      "index": 110.33333333333333,
+      "source_months": [
+        "2016-10",
+        "2016-11",
+        "2016-12"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": -0.868523510032948
+    },
+    {
+      "period": "2017-Q1",
+      "year": 2017,
+      "quarter": 1,
+      "index": 110.3,
+      "source_months": [
+        "2017-01",
+        "2017-02",
+        "2017-03"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": -0.21109770808204198
+    },
+    {
+      "period": "2017-Q2",
+      "year": 2017,
+      "quarter": 2,
+      "index": 111.3,
+      "source_months": [
+        "2017-04",
+        "2017-05",
+        "2017-06"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 0.7543753771876993
+    },
+    {
+      "period": "2017-Q3",
+      "year": 2017,
+      "quarter": 3,
+      "index": 110.39999999999999,
+      "source_months": [
+        "2017-07",
+        "2017-08",
+        "2017-09"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": -0.21090689966857257
+    },
+    {
+      "period": "2017-Q4",
+      "year": 2017,
+      "quarter": 4,
+      "index": 110.26666666666667,
+      "source_months": [
+        "2017-10",
+        "2017-11",
+        "2017-12"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": -0.060422960725070585
+    },
+    {
+      "period": "2018-Q1",
+      "year": 2018,
+      "quarter": 1,
+      "index": 110.89999999999999,
+      "source_months": [
+        "2018-01",
+        "2018-02",
+        "2018-03"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 0.5439709882139487
+    },
+    {
+      "period": "2018-Q2",
+      "year": 2018,
+      "quarter": 2,
+      "index": 111.8,
+      "source_months": [
+        "2018-04",
+        "2018-05",
+        "2018-06"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 0.4492362982928988
+    },
+    {
+      "period": "2018-Q3",
+      "year": 2018,
+      "quarter": 3,
+      "index": 112.86666666666667,
+      "source_months": [
+        "2018-07",
+        "2018-08",
+        "2018-09"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 2.2342995169082336
+    },
+    {
+      "period": "2018-Q4",
+      "year": 2018,
+      "quarter": 4,
+      "index": 113.3,
+      "source_months": [
+        "2018-10",
+        "2018-11",
+        "2018-12"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 2.75090689238211
+    },
+    {
+      "period": "2019-Q1",
+      "year": 2019,
+      "quarter": 1,
+      "index": 113.13333333333333,
+      "source_months": [
+        "2019-01",
+        "2019-02",
+        "2019-03"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 2.013826269912844
+    },
+    {
+      "period": "2019-Q2",
+      "year": 2019,
+      "quarter": 2,
+      "index": 113.89999999999999,
+      "source_months": [
+        "2019-04",
+        "2019-05",
+        "2019-06"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 1.8783542039355838
+    },
+    {
+      "period": "2019-Q3",
+      "year": 2019,
+      "quarter": 3,
+      "index": 113.33333333333333,
+      "source_months": [
+        "2019-07",
+        "2019-08",
+        "2019-09"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 0.41346721795627595
+    },
+    {
+      "period": "2019-Q4",
+      "year": 2019,
+      "quarter": 4,
+      "index": 115.0,
+      "source_months": [
+        "2019-10",
+        "2019-11",
+        "2019-12"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 1.5004413062665423
+    },
+    {
+      "period": "2020-Q1",
+      "year": 2020,
+      "quarter": 1,
+      "index": 115.73333333333333,
+      "source_months": [
+        "2020-01",
+        "2020-02",
+        "2020-03"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 2.29817324690631
+    },
+    {
+      "period": "2020-Q2",
+      "year": 2020,
+      "quarter": 2,
+      "index": 116.13333333333333,
+      "source_months": [
+        "2020-04",
+        "2020-05",
+        "2020-06"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 1.9607843137254832
+    },
+    {
+      "period": "2020-Q3",
+      "year": 2020,
+      "quarter": 3,
+      "index": 117.7,
+      "source_months": [
+        "2020-07",
+        "2020-08",
+        "2020-09"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 3.8529411764705923
+    },
+    {
+      "period": "2020-Q4",
+      "year": 2020,
+      "quarter": 4,
+      "index": 117.96666666666665,
+      "source_months": [
+        "2020-10",
+        "2020-11",
+        "2020-12"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 2.5797101449275273
+    },
+    {
+      "period": "2021-Q1",
+      "year": 2021,
+      "quarter": 1,
+      "index": 119.46666666666665,
+      "source_months": [
+        "2021-01",
+        "2021-02",
+        "2021-03"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 3.2258064516129004
+    },
+    {
+      "period": "2021-Q2",
+      "year": 2021,
+      "quarter": 2,
+      "index": 119.7,
+      "source_months": [
+        "2021-04",
+        "2021-05",
+        "2021-06"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 3.0711825487945044
+    },
+    {
+      "period": "2021-Q3",
+      "year": 2021,
+      "quarter": 3,
+      "index": 121.73333333333333,
+      "source_months": [
+        "2021-07",
+        "2021-08",
+        "2021-09"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 3.4267912772585563
+    },
+    {
+      "period": "2021-Q4",
+      "year": 2021,
+      "quarter": 4,
+      "index": 123.66666666666667,
+      "source_months": [
+        "2021-10",
+        "2021-11",
+        "2021-12"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 4.831873410567966
+    },
+    {
+      "period": "2022-Q1",
+      "year": 2022,
+      "quarter": 1,
+      "index": 125.56666666666666,
+      "source_months": [
+        "2022-01",
+        "2022-02",
+        "2022-03"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 5.106026785714302
+    },
+    {
+      "period": "2022-Q2",
+      "year": 2022,
+      "quarter": 2,
+      "index": 127.13333333333333,
+      "source_months": [
+        "2022-04",
+        "2022-05",
+        "2022-06"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 6.209969367864088
+    },
+    {
+      "period": "2022-Q3",
+      "year": 2022,
+      "quarter": 3,
+      "index": 127.8,
+      "source_months": [
+        "2022-07",
+        "2022-08",
+        "2022-09"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 4.983570646221236
+    },
+    {
+      "period": "2022-Q4",
+      "year": 2022,
+      "quarter": 4,
+      "index": 127.93333333333334,
+      "source_months": [
+        "2022-10",
+        "2022-11",
+        "2022-12"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 3.4501347708894903
+    },
+    {
+      "period": "2023-Q1",
+      "year": 2023,
+      "quarter": 1,
+      "index": 127.53333333333335,
+      "source_months": [
+        "2023-01",
+        "2023-02",
+        "2023-03"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 1.5662330767188815
+    },
+    {
+      "period": "2023-Q2",
+      "year": 2023,
+      "quarter": 2,
+      "index": 127.96666666666665,
+      "source_months": [
+        "2023-04",
+        "2023-05",
+        "2023-06"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 0.6554798112218041
+    },
+    {
+      "period": "2023-Q3",
+      "year": 2023,
+      "quarter": 3,
+      "index": 128.26666666666668,
+      "source_months": [
+        "2023-07",
+        "2023-08",
+        "2023-09"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 0.3651538862806669
+    },
+    {
+      "period": "2023-Q4",
+      "year": 2023,
+      "quarter": 4,
+      "index": 128.1,
+      "source_months": [
+        "2023-10",
+        "2023-11",
+        "2023-12"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 0.13027618551328946
+    },
+    {
+      "period": "2024-Q1",
+      "year": 2024,
+      "quarter": 1,
+      "index": 129.1,
+      "source_months": [
+        "2024-01",
+        "2024-02",
+        "2024-03"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 1.2284370099320263
+    },
+    {
+      "period": "2024-Q2",
+      "year": 2024,
+      "quarter": 2,
+      "index": 129.79999999999998,
+      "source_months": [
+        "2024-04",
+        "2024-05",
+        "2024-06"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 1.4326647564469885
+    },
+    {
+      "period": "2024-Q3",
+      "year": 2024,
+      "quarter": 3,
+      "index": 129.79999999999998,
+      "source_months": [
+        "2024-07",
+        "2024-08",
+        "2024-09"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 1.1954261954261636
+    },
+    {
+      "period": "2024-Q4",
+      "year": 2024,
+      "quarter": 4,
+      "index": 129.63333333333333,
+      "source_months": [
+        "2024-10",
+        "2024-11",
+        "2024-12"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 1.1969815248503712
+    },
+    {
+      "period": "2025-Q1",
+      "year": 2025,
+      "quarter": 1,
+      "index": 130.20000000000002,
+      "source_months": [
+        "2025-01",
+        "2025-02",
+        "2025-03"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 0.8520526723470256
+    },
+    {
+      "period": "2025-Q2",
+      "year": 2025,
+      "quarter": 2,
+      "index": 130.53333333333333,
+      "source_months": [
+        "2025-04",
+        "2025-05",
+        "2025-06"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 0.5649717514124353
+    },
+    {
+      "period": "2025-Q3",
+      "year": 2025,
+      "quarter": 3,
+      "index": 130.70000000000002,
+      "source_months": [
+        "2025-07",
+        "2025-08",
+        "2025-09"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 0.6933744221879978
+    },
+    {
+      "period": "2025-Q4",
+      "year": 2025,
+      "quarter": 4,
+      "index": 130.4,
+      "source_months": [
+        "2025-10",
+        "2025-11",
+        "2025-12"
+      ],
+      "provisional_possible": false,
+      "yoy_growth": 0.5914116739521802
+    },
+    {
+      "period": "2026-Q1",
+      "year": 2026,
+      "quarter": 1,
+      "index": 130.70000000000002,
+      "source_months": [
+        "2026-01",
+        "2026-02",
+        "2026-03"
+      ],
+      "provisional_possible": true,
+      "yoy_growth": 0.38402457757296116
+    }
+  ],
+  "name": "WPI Manufacture of Motor Vehicles, Trailers and Semi-Trailers",
+  "source": "Office of the Economic Adviser, DPIIT, Ministry of Commerce and Industry",
+  "coverage": "India wholesale motor vehicles, trailers and semi-trailers",
+  "units": "Index points (base 2011-12 = 100)"
 }
