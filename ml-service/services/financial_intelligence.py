@@ -157,8 +157,8 @@ def _plan_for(profile: Dict[str, Any], horizon: Optional[int] = None, today_pric
     projected_expenses = future_value(profile["essential_expenses"], profile["expense_inflation"], years)
     emergency_reserve = projected_expenses * profile["emergency_fund_months"]
     remaining_cash = projected_income - projected_expenses - profile["existing_debt_payments"] - monthly_emi
-    emi_ratio = monthly_emi / projected_income if projected_income > 0 else float("inf")
-    feasible = bool(savings_gap <= 0 and emi_ratio <= profile["max_emi_to_income"] and remaining_cash >= 0 and savings_at_purchase >= emergency_reserve)
+    emi_ratio = monthly_emi / projected_income if projected_income > 0 else None
+    feasible = bool(savings_gap <= 0 and emi_ratio is not None and emi_ratio <= profile["max_emi_to_income"] and remaining_cash >= 0 and savings_at_purchase >= emergency_reserve)
     return {"horizon_years": years, "future_asset_price": future_price, "acquisition_costs": costs, "target_cash": target_cash, "savings_at_purchase": savings_at_purchase, "savings_shortfall": savings_gap, "required_monthly_savings": required_monthly_savings, "loan_principal": loan, "monthly_emi": monthly_emi, "projected_income": projected_income, "projected_expenses": projected_expenses, "emergency_reserve": emergency_reserve, "remaining_monthly_cash": remaining_cash, "emi_to_income": emi_ratio, "feasible": feasible, "constraints": {"max_emi_to_income": profile["max_emi_to_income"], "emergency_fund_months": profile["emergency_fund_months"], "investment_return": profile["investment_return"], "asset_growth": asset_rate, "assumption_based": True}}
 
 
