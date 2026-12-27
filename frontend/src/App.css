@@ -48,3 +48,20 @@ button:focus-visible, input:focus-visible, details:focus-visible { outline: 3px 
   .v2-main, .v2-section, .chart-card, .forecast-insights-card, .forecast-subchart-box, .chart-container, .v2-panel { min-width:0; max-width:100%; }
   .forecast-meta-box, .forecast-horizon-item { min-width:0; overflow-wrap:anywhere; }
 }
+
+/* Input controls must shrink without squeezing labels or overlapping suffixes. */
+.card-header-row { flex-wrap:wrap; }
+.card-header-row > div:first-child { flex:1 1 190px; min-width:0; }
+.form-group, .slider-with-number, .input-with-affix, .intel-field { min-width:0; }
+.label-with-helper { flex-wrap:wrap; }
+.form-range { flex:1 1 0; min-width:0; }
+.range-companion-input { flex:0 0 76px; width:76px; min-width:0; }
+.input-with-affix:has(.input-suffix) .form-input { padding-right:54px; }
+@media (max-width:560px) {
+  .v2-topbar { padding-inline:12px; gap:8px; }
+  .topbar-left, .topbar-actions, .breadcrumb { min-width:0; }
+  .result-card-header, .scenario-card-top, .affordability-metrics-group, .intel-heading { flex-wrap:wrap; }
+  .result-card-badge, .badge-neutral, .badge-green, .forecast-mode-badge { white-space:normal; overflow-wrap:anywhere; }
+  .intel-bar-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; }
+  .v2-main { overflow-wrap:anywhere; }
+}
