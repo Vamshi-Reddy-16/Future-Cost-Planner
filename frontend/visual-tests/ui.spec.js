@@ -16,13 +16,19 @@ test.describe('Future Cost Planner visual smoke checks', () => {
         await expect(page.getByText('Car / Vehicle')).toHaveCount(0);
         await expect(page.locator('.income-optional-group')).toBeVisible();
         await expect(page.getByText('Illustrative Future Cost', { exact: true })).toBeVisible();
+        const appreciation = page.locator('#customInflationRate');
+        await appreciation.fill('7');
+        await page.getByRole('button', { name: 'Reset Defaults' }).click();
+        await expect(appreciation).toHaveValue('');
+        await expect(page.getByText('Illustrative Future Cost', { exact: true })).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
         await expect.poll(() => page.evaluate(() => ({
           viewport: window.innerWidth,
           document: document.documentElement.scrollWidth,
           body: document.body.scrollWidth,
+          overflowing: document.body.scrollWidth > window.innerWidth ? [...document.querySelectorAll('body *')].map(element => ({ tag: element.tagName, className: element.getAttribute('class'), right: Math.round(element.getBoundingClientRect().right) })).filter(element => element.right > window.innerWidth).sort((a, b) => b.right - a.right).slice(0, 10) : [],
         }))).toEqual({
-          viewport: viewport.width, document: viewport.width, body: viewport.width,
+          viewport: viewport.width, document: viewport.width, body: viewport.width, overflowing: [],
         });
 
         // Check the PNG itself: scrollWidth alone can hide oversized captures.
