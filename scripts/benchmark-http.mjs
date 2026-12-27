@@ -10,7 +10,7 @@ async function sample() {
   const start = performance.now();
   try {
     const response = await fetch(base+'/api/plan/calculate', {
-      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload),
+      method:'POST', headers:{'Content-Type':'application/json',Origin:base}, body:JSON.stringify(payload),
       signal:AbortSignal.timeout(12000)
     });
     const body = await response.json();
@@ -19,6 +19,8 @@ async function sample() {
       rateSource:plan?.appreciationRateSource ?? null};
   } catch (error) { return {ms:performance.now()-start,status:null,valid:false,error:error.name}; }
 }
+const forbidden = await fetch(base+'/api/plan/calculate', {method:'POST',headers:{'Content-Type':'application/json',Origin:'https://untrusted.example'},body:JSON.stringify(payload)});
+assert.equal(forbidden.status,403,'Untrusted browser origin must remain blocked');
 const warmup = await sample();
 assert.equal(warmup.valid,true, 'Warmup failed');
 const total=48, concurrency=4, rows=[];
