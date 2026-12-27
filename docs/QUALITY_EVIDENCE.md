@@ -33,3 +33,14 @@ Run `node scripts/benchmark-http.mjs` only after the isolated Docker Compose sta
 - Oversized JSON returns 413; request IDs and security headers survive parser errors. Metrics and logs use route templates, not attacker-controlled paths; 404 responses do not echo arbitrary URLs.
 - Existing integration, dependency checks, ownership checks and Docker/Redis checks remain required. Independent review, real deployment/SMTP and hosted infrastructure are excluded.
 - See the associated CI run for results; adding a test alone is not evidence of passing it.
+
+
+## Final acceptance protocol
+
+The final acceptance branch corrects the separate scenario engine's growth-rate units, zero-year buy timing and undefined income ratios. The scenario laboratory binds each result and export to the exact submitted payload, displays its assumption explicitly, and honors optional tool/account flags. Direct amortization requests are bounded to 40 years and finite, limited amounts/rates. The browser tests execute all ten enabled tools, keyboard tab navigation and change-input invalidation.
+
+CI now executes connected Chromium, Firefox and WebKit journeys; scans four light/dark desktop/mobile states with pinned axe-core and fails on serious/critical WCAG A/AA violations; and generates Lighthouse JSON against the local Compose application. The HTTP benchmark includes a browser Origin header and verifies that a foreign Origin is rejected. Docker CI tests a disposable MongoDB restore with record and index assertions. These checks do not substitute for an independent professional audit.
+
+The initial acceptance run [52060920376](https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/actions/runs/52060920376) identified an undefined income-ratio serialization issue, light-theme contrast failures, a loopback browser-origin rejection and unused external font requests; fixes are included in the follow-up commits. Its isolated restore check succeeded, HTTP p95 was 89.42 ms (before the Origin regression was added), and Lighthouse recorded performance 89, accessibility 96, best practices 89. Those numbers are **pre-fix diagnostic measurements**, not final acceptance results. See the latest associated CI artifacts for final measurements.
+
+No production services were deployed. The housing series remains short, and uncertainty calibration is not established; keep the release-candidate designation for a financial planning prototype until the outstanding production and independent review gates are met.
