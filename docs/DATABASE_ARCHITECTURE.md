@@ -1,5 +1,18 @@
 # Database architecture
 
-Phase 7 defines Mongoose schema models for users, financial profiles, goals, saved analyses, contributions and optional conversations. `MONGODB_URI` supports local MongoDB or Atlas; connection attempts use a short server-selection timeout and the app remains usable anonymously if MongoDB is absent.
+Mongoose persists users, sessions, financial profiles, goals, saved analyses, contributions and optional conversations. The configured `MONGODB_URI` supports local MongoDB or Atlas; the application maintains its anonymous planning scope when accounts are disabled. Session expiry and owner-scoped queries are tested against isolated real MongoDB instances.
 
-The current restricted environment does not have MongoDB or the Mongoose package installed, so database-backed persistence is not claimed as verified. The runtime adapter is optional and the isolated ownership tests use an in-memory test store. Before enabling persistence, install and lock the adapter with `cd backend && npm install mongoose --save`, then run a real isolated MongoDB integration test.
+```mermaid
+flowchart LR
+  Client[React planner] --> API[Express API]
+  API --> Guard[Authentication and ownership checks]
+  Guard --> Mongo[(MongoDB)]
+  API --> Redis[(Redis rate limiter)]
+  API --> ML[FastAPI forecasting and simulation]
+```
+
+## Local recovery verification
+
+The Docker CI workflow creates a disposable fixture database, dumps it to a compressed archive, restores under a **different** database name, and verifies the planning record and secondary index. It never touches a hosted or personal database. The isolated Compose stack is removed after the CI job. This is recovery-mechanism evidence, not a proof of production RPO/RTO, encrypted storage or full account recovery.
+
+Hosted MongoDB, retention, encrypted off-site backups, recovery objectives and credential rotation remain deployment tasks. Do not run destructive restore operations against the primary database without an approved recovery plan.
