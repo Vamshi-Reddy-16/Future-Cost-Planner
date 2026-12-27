@@ -86,8 +86,14 @@ jobs:
           python-version: '3.12'
       - run: npm ci --prefix ../backend
       - run: python -m venv ../ml-service/venv && ../ml-service/venv/bin/pip install -r ../ml-service/requirements.txt
-      - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+      - run: npm install --no-save --package-lock=false --ignore-scripts axe-core@4.10.3
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Chromium full acceptance and accessibility scan
+        run: FCP_ACCESSIBILITY_AUDIT=1 npx playwright test
+      - name: Firefox connected journeys
+        run: PLAYWRIGHT_BROWSER=firefox npx playwright test visual-tests/journeys.spec.js --output=test-results/firefox
+      - name: WebKit connected journeys
+        run: PLAYWRIGHT_BROWSER=webkit npx playwright test visual-tests/journeys.spec.js --output=test-results/webkit
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -140,11 +146,22 @@ jobs:
           node-version: '20'
       - name: Measure isolated HTTP performance
         run: node scripts/benchmark-http.mjs
+      - name: Verify disposable Mongo dump and restore
+        run: |
+          docker compose exec -T mongodb mongosh --quiet fcp_backup_fixture --eval 'db.plans.insertOne({_id:"restore-check",amount:8500000,years:5}); db.plans.createIndex({amount:1})'
+          docker compose exec -T mongodb sh -c 'mongodump --db=fcp_backup_fixture --archive=/tmp/fcp-backup.archive --gzip && mongorestore --archive=/tmp/fcp-backup.archive --gzip --nsFrom="fcp_backup_fixture.*" --nsTo="fcp_restore_fixture.*"'
+          docker compose exec -T mongodb mongosh --quiet fcp_restore_fixture --eval 'const record=db.plans.findOne({_id:"restore-check"}); if (!record || record.amount!==8500000 || record.years!==5 || !db.plans.getIndexes().some(i=>i.name==="amount_1")) quit(1); print("Restored record and index verified")'
+      - name: Lighthouse audit of local Compose frontend
+        run: |
+          mkdir -p benchmark-results
+          npx --yes lighthouse@12.8.2 http://127.0.0.1:5173/ --quiet --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices --output=json --output-path=benchmark-results/lighthouse.json
+          node -e 'const r=require("./benchmark-results/lighthouse.json"); console.log(JSON.stringify(Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,v.score])))); if(r.runtimeError) process.exit(1)'
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: http-benchmark
-          path: benchmark-results/http.json
+          path: benchmark-results/
       - name: Collect container logs
         if: always()
         run: docker compose logs --no-color

@@ -5,6 +5,7 @@ export default defineConfig({
   timeout: 30_000,
   expect: { toHaveScreenshot: { animations: 'disabled' } },
   use: {
+    browserName: process.env.PLAYWRIGHT_BROWSER || 'chromium',
     baseURL: 'http://127.0.0.1:5173',
     screenshot: 'only-on-failure',
   },

@@ -34,6 +34,43 @@ test.describe('connected planning journeys', () => {
     expect(csvDownload.suggestedFilename()).toContain('future-cost-simulate-report.csv');
   });
 
+  test('remaining planning operations produce results with keyboard navigation', async ({ page }) => {
+    await page.goto('/');
+    const tabs = page.getByRole('tablist', { name: 'Financial tools' });
+    await tabs.getByRole('tab', { name: 'Digital twin' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.getByRole('tab', { name: 'Monte Carlo' })).toBeFocused();
+    const operations = [
+      ['Digital twin', 'Future asset price'],
+      ['Stress lab', 'Stress scenarios'],
+      ['Sensitivity', 'Sensitivity ranges'],
+      ['Affordability', 'Maximum price today'],
+      ['Goal optimizer', 'Savings shortfall'],
+      ['Buy timing', 'Buy now future price'],
+      ['Salary target', 'Required growth'],
+    ];
+    for (const [name, label] of operations) {
+      await tabs.getByRole('tab', { name, exact: true }).click();
+      await page.getByRole('button', { name: 'Run analysis' }).click();
+      await expect(page.getByRole('tabpanel').getByText(label, { exact: true }).first()).toBeVisible();
+    }
+  });
+
+  test('edits invalidate analysis and prevent stale exports', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Run analysis' }).click();
+    await expect(page.getByRole('tabpanel').getByText('Future asset price', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Download report' })).toBeVisible();
+    await page.getByRole('spinbutton', { name: 'Monthly investment' }).fill('25000');
+    await expect(page.getByRole('button', { name: 'Download report' })).toHaveCount(0);
+    await expect(page.getByRole('tabpanel').getByText('Run an analysis to see transparent, assumption-based results.')).toBeVisible();
+    await page.getByRole('button', { name: 'Run analysis' }).click();
+    await expect(page.getByRole('button', { name: 'Download report' })).toBeVisible();
+    await page.locator('#customInflationRate').fill('10');
+    await expect(page.getByRole('button', { name: 'Download report' })).toHaveCount(0);
+    await expect(page.getByRole('tabpanel').getByText('Illustrative asset appreciation: 10% p.a.', { exact: false })).toBeVisible();
+  });
+
   test('keeps the planning workspace usable on tablet width', async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto('/');

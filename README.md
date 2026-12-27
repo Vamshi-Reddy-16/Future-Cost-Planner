@@ -35,7 +35,7 @@ An India-focused financial planning web application engineered to estimate the f
 
 ## Verified development status
 
-See [quality evidence](docs/QUALITY_EVIDENCE.md) for the nested forecast benchmark, HTTP performance protocol, browser screenshots and scope limitations.
+See [quality evidence](docs/QUALITY_EVIDENCE.md) for nested forecast benchmarks, HTTP performance, cross-browser and accessibility acceptance, screenshot artifacts and limitations. See [database architecture and recovery](docs/DATABASE_ARCHITECTURE.md) for the isolated Mongo restore drill.
 
 The published [2.0.0-rc.3](https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/releases/tag/2.0.0-rc.3) passed all seven [final main CI jobs](https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/actions/runs/51964833130). [RC4](https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/releases/tag/2.0.0-rc.4) is published and passed all seven [post-merge CI jobs](https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/actions/runs/51967596411). Historical local verification on 2026-12-26:
 

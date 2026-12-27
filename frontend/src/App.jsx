@@ -15,6 +15,7 @@ import { checkApiHealth, calculatePlan } from './services/api';
 import './App.css';
 
 const SHOW_AI = import.meta.env?.VITE_FEATURE_AI_ASSISTANT === 'true';
+const SHOW_MONTE_CARLO = import.meta.env?.VITE_FEATURE_MONTE_CARLO === 'true';
 const SHOW_ACCOUNT = import.meta.env?.VITE_FEATURE_ACCOUNT_PERSISTENCE === 'true';
 const SHOW_AUTOMOBILE = isFeatureEnabled(import.meta.env?.VITE_FEATURE_AUTOMOBILE_PLANNING, false);
 
@@ -98,7 +99,7 @@ export default function App() {
           </div>
         </div>
       </section>
-      <section id="financial-intelligence" className="v2-section"><FinancialIntelligencePanel formData={formData} salaryGrowthRate={salaryGrowthRate} /></section>
+      <section id="financial-intelligence" className="v2-section"><FinancialIntelligencePanel formData={formData} salaryGrowthRate={salaryGrowthRate} showMonteCarlo={SHOW_MONTE_CARLO} showAccount={SHOW_ACCOUNT} /></section>
       {SHOW_AI && <section id="ai-assistant" className="v2-section"><AIAssistantPanel profile={{ asset_type: 'flat', today_price: Number(formData.todayPrice), horizon_years: Number(formData.years), down_payment_percent: Number(formData.downPaymentPercent), interest_rate: Number(formData.interestRate), tenure_years: Number(formData.tenureYears), monthly_income: Number(formData.currentMonthlyIncome || 0), salary_growth: Number(salaryGrowthRate || 0) }} /></section>}
       {SHOW_ACCOUNT && <section id="account" className="v2-section"><AccountPanel /></section>}
       <section id="forecast-analytics" className="v2-section"><div className="v2-section-heading"><div><p className="v2-eyebrow">Forecast analytics</p><h2 className="v2-section-title">See the path, not just the endpoint</h2><p className="v2-subtitle">Explore asset growth, income progression, uncertainty and the model evidence behind the estimate.</p></div></div>{isValid && results ? <Suspense fallback={<div className="v2-panel" role="status">Loading analytics…</div>}><GrowthChart chartData={chartData} assetType={formData.assetType} inflationRate={results.inflationRate} currentMonthlyIncome={formData.currentMonthlyIncome} salaryGrowthRate={salaryGrowthRate} onSalaryGrowthChange={handleSalaryGrowthChange} /><ForecastInsightsCard results={results} /></Suspense> : <div className="v2-panel">Complete the goal planner to unlock forecast analytics.</div>}</section>

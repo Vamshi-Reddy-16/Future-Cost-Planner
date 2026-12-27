@@ -92,7 +92,7 @@ export default function AppShell({ children, apiStatus, apiSource, isCalculating
         <div className="workspace-label">Workspace</div>
         <nav className="v2-nav">
           {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
-            <button key={id} type="button" className={activeSection === id ? 'active' : ''} onClick={() => navigate(id)} title={collapsed ? label : undefined}>
+            <button key={id} type="button" className={activeSection === id ? 'active' : ''} onClick={() => navigate(id)} aria-current={activeSection === id ? 'page' : undefined} aria-label={label} title={collapsed ? label : undefined}>
               <Icon size={17} /><span>{label}</span>
             </button>
           ))}
@@ -105,7 +105,7 @@ export default function AppShell({ children, apiStatus, apiSource, isCalculating
         </div>
       </aside>
 
-      {mobileOpen && <button type="button" className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
+      {mobileOpen && <button type="button" className="mobile-scrim" aria-label="Close navigation" onClick={() => { setMobileOpen(false); mobileMenuRef.current?.focus(); }} />}
 
       <div className="v2-page">
         <header className="v2-topbar">
