@@ -197,7 +197,7 @@ def get_root():
 def _financial_call(function, payload):
     try:
         return {"success": True, "data": function(payload)}
-    except (ValueError, TypeError) as exc:
+    except (ValueError, TypeError, OverflowError) as exc:
         raise HTTPException(status_code=422, detail={"error": "Invalid financial intelligence request", "message": str(exc)})
 
 
@@ -246,7 +246,7 @@ def financial_buy_now_vs_later(payload: dict = Body(...)):
 def financial_loan(payload: dict = Body(...)):
     try:
         return {"success": True, "data": amortization_schedule(float(payload.get("principal", 0)), max(0.0, float(payload.get("annual_rate", 0))) / 100.0, float(payload.get("tenure_years", 1)), int(payload.get("prepayment_month", 0)), max(0.0, float(payload.get("prepayment_amount", 0))))}
-    except (ValueError, TypeError) as exc:
+    except (ValueError, TypeError, OverflowError) as exc:
         raise HTTPException(status_code=422, detail={"error": "Invalid loan request", "message": str(exc)})
 
 
