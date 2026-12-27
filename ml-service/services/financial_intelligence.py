@@ -50,10 +50,12 @@ def validate_profile(profile: Mapping[str, Any]) -> Dict[str, Any]:
     return {
         "asset_type": asset,
         "today_price": _non_negative(profile.get("today_price", profile.get("todayPrice"))),
+        # Asset growth is represented in percentage points; salary/investment rates are decimals.
+        "asset_growth": _number(profile.get("asset_growth"), 6.5 if asset == "flat" else 5.0),
         "horizon_years": horizon,
         "down_payment_percent": min(100.0, max(0.0, _number(profile.get("down_payment_percent", profile.get("downPaymentPercent", 20)), 20))),
         "interest_rate": _non_negative(profile.get("interest_rate", profile.get("interestRate", 8.5))),
-        "tenure_years": max(1, _number(profile.get("tenure_years", profile.get("tenureYears", 20)), 20)),
+        "tenure_years": min(MAX_HORIZON_YEARS, max(1, _number(profile.get("tenure_years", profile.get("tenureYears", 20)), 20))),
         "monthly_income": _non_negative(profile.get("monthly_income", profile.get("currentMonthlyIncome"))),
         "essential_expenses": _non_negative(profile.get("essential_expenses")),
         "existing_debt_payments": _non_negative(profile.get("existing_debt_payments")),
@@ -114,6 +116,8 @@ def acquisition_costs(asset_type: str, asset_price: float, costs: Optional[Mappi
 
 
 def amortization_schedule(principal: float, annual_rate: float, tenure_years: float, prepayment_month: int = 0, prepayment_amount: float = 0.0) -> Dict[str, Any]:
+    if not all(np.isfinite(value) for value in (principal, annual_rate, tenure_years, prepayment_month, prepayment_amount)) or not 0 <= principal <= 1e12 or not 0 <= annual_rate <= 1 or not 1 <= tenure_years <= MAX_HORIZON_YEARS or not 0 <= prepayment_month <= MAX_HORIZON_YEARS * 12 or not 0 <= prepayment_amount <= 1e12:
+        raise ValueError("Loan inputs exceed the supported planning bounds.")
     months = max(1, int(round(tenure_years * 12)))
     payment = emi(principal, annual_rate, tenure_years)
     balance = max(0.0, principal)
@@ -136,7 +140,7 @@ def amortization_schedule(principal: float, annual_rate: float, tenure_years: fl
 
 
 def _plan_for(profile: Dict[str, Any], horizon: Optional[int] = None, today_price: Optional[float] = None) -> Dict[str, Any]:
-    years = int(horizon or profile["horizon_years"])
+    years = int(profile["horizon_years"] if horizon is None else horizon)
     price = profile["today_price"] if today_price is None else max(0.0, today_price)
     # Asset growth is an explicit assumption, not an authenticated market forecast.
     asset_rate = _rate(profile.get("asset_growth", 6.5 if profile["asset_type"] == "flat" else 5.0), 6.5 if profile["asset_type"] == "flat" else 5.0)
@@ -227,7 +231,7 @@ def stress_test(profile: Mapping[str, Any], scenarios: Optional[Mapping[str, Map
         item.setdefault("asset_growth", 6.5 if normalized["asset_type"] == "flat" else 5.0)
         for key, delta_key in (("asset_growth", "asset_growth_delta"), ("salary_growth", "salary_growth_delta"), ("interest_rate", "interest_rate_delta"), ("investment_return", "investment_return_delta")):
             if delta_key in changes:
-                delta = _number(changes[delta_key]) / 100.0 if key in {"asset_growth", "salary_growth", "investment_return"} else _number(changes[delta_key])
+                delta = _number(changes[delta_key]) / 100.0 if key in {"salary_growth", "investment_return"} else _number(changes[delta_key])
                 item[key] = item[key] + delta
         if "income_multiplier" in changes:
             item["monthly_income"] *= max(0.0, min(1.0, _number(changes["income_multiplier"])))
@@ -334,6 +338,7 @@ def sensitivity_analysis(payload: Mapping[str, Any]) -> Dict[str, Any]:
             scenario = dict(base)
             if key == "monthly_contribution": scenario[key] = max(0.0, base[key] * (1 + change))
             elif key == "interest_rate": scenario[key] = max(0.0, base[key] + change)
+            elif key == "asset_growth": scenario[key] = base[key] + change
             else: scenario[key] = base[key] + change / 100.0
             values.append(_plan_for(scenario)["savings_shortfall"])
         results.append({"variable": key, "shortfall_range": round(max(values) - min(values), 2), "values": values})
