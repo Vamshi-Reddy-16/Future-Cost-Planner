@@ -44,3 +44,22 @@ CI now executes connected Chromium, Firefox and WebKit journeys; scans four ligh
 The initial acceptance run [52060920376](https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/actions/runs/52060920376) identified an undefined income-ratio serialization issue, light-theme contrast failures, a loopback browser-origin rejection and unused external font requests; fixes are included in the follow-up commits. Its isolated restore check succeeded, HTTP p95 was 89.42 ms (before the Origin regression was added), and Lighthouse recorded performance 89, accessibility 96, best practices 89. Those numbers are **pre-fix diagnostic measurements**, not final acceptance results. See the latest associated CI artifacts for final measurements.
 
 No production services were deployed. The housing series remains short, and uncertainty calibration is not established; keep the release-candidate designation for a financial planning prototype until the outstanding production and independent review gates are met.
+
+
+### Verified follow-up results (2026-12-27)
+
+[Acceptance run 52061386437](https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/actions/runs/52061386437) passed all seven jobs. PR #7 merged at `639868ab02805819a8584f6de65e83ea3d26e800`.
+
+| Check | Result |
+|---|---|
+| Python tests | 60 passed, one existing warning |
+| Backend tests | 56 passed, 1 skipped; dedicated Mongo integration 4/4 and Redis integration passed |
+| Frontend unit tests | 78 passed, production build passed |
+| Browser tests | Chromium 13, Firefox 4, WebKit 4, all passed |
+| axe WCAG A/AA | No automated violations in four tested desktop/mobile light/dark states; not full conformance certification |
+| Lighthouse | Performance 88, accessibility 100, best practices 100, single CI run |
+| Local HTTP benchmark | 48 synthetic requests, all valid, p95 145.14 ms; foreign origin rejected |
+| Mongo recovery | Disposable restored record and secondary index verified |
+| Dependency audit and MLOps | CI passed |
+
+[Browser evidence](https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/actions/runs/52061386437/artifacts/17955619273) contains screenshots and recorded connected tests; [HTTP and Lighthouse evidence](https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/actions/runs/52061386437/artifacts/17957060563) and [nested forecast evidence](https://github.com/Vamshi-Reddy-16/Future-Cost-Planner/actions/runs/52061386437/artifacts/17956960659) are reproducible CI artifacts subject to GitHub retention. These measurements are confined to the tested environment and snapshots.
