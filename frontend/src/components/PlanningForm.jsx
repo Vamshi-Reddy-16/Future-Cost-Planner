@@ -29,12 +29,6 @@ export default function PlanningForm({
           </p>
         </div>
 
-        <div className="form-group">
-          <div className="label-with-helper"><label htmlFor="customInflationRate" className="form-label">Assumed Annual Property Appreciation <span className="optional-tag">(Optional)</span></label><span className="label-badge">User-defined</span></div>
-          <div className="input-with-affix"><input id="customInflationRate" name="customInflationRate" type="number" min="-10" max="25" step="0.1" value={formData.customInflationRate ?? ''} onChange={(e) => onChange('customInflationRate', e.target.value)} className={`form-input font-mono-num ${errors.customInflationRate ? 'input-error' : ''}`} placeholder="Leave blank for baseline" /><span className="input-suffix">% p.a.</span></div>
-          {errors.customInflationRate && <p className="field-error-msg" role="alert"><AlertTriangle size={13} />{errors.customInflationRate}</p>}
-          <p className="form-help-text">Use a personal planning assumption. It is not an authenticated housing forecast.</p>
-        </div>
         <button
           type="button"
           onClick={onReset}
@@ -138,6 +132,13 @@ export default function PlanningForm({
               </button>
             ))}
           </div>
+        </div>
+
+        <div className="form-group">
+          <div className="label-with-helper"><label htmlFor="customInflationRate" className="form-label">Assumed Annual Property Appreciation <span className="optional-tag">(Optional)</span></label><span className="label-badge">User-defined</span></div>
+          <div className="input-with-affix"><input id="customInflationRate" name="customInflationRate" type="number" min="-10" max="25" step="0.1" value={formData.customInflationRate ?? ''} onChange={(e) => onChange('customInflationRate', e.target.value)} className={`form-input font-mono-num ${errors.customInflationRate ? 'input-error' : ''}`} placeholder="Use model baseline" /><span className="input-suffix">% p.a.</span></div>
+          {errors.customInflationRate && <p className="field-error-msg" role="alert"><AlertTriangle size={13} />{errors.customInflationRate}</p>}
+          <p className="form-help-text">Use a personal planning assumption. It is not an authenticated housing forecast.</p>
         </div>
 
         {/* Years Until Purchase & Down Payment Row */}
