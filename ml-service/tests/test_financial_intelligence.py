@@ -127,3 +127,10 @@ def test_buy_now_uses_zero_years_not_the_default_horizon():
 def test_loan_api_rejects_out_of_bounds_work(values):
     response = client.post("/financial/loan", json={"principal": 1_000_000, "annual_rate": 8.5, "tenure_years": 20, **values})
     assert response.status_code == 422
+
+
+def test_no_income_remains_optional_and_serializes_null():
+    response = client.post("/financial/plan", json={"today_price": 1_000_000, "horizon_years": 5})
+    assert response.status_code == 200
+    assert response.json()["data"]["plan"]["emi_to_income"] is None
+    assert response.json()["data"]["plan"]["feasible"] is False
